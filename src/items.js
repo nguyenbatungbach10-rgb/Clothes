@@ -1,0 +1,85 @@
+import { useEffect, useState } from 'react'
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  orderBy,
+  query,
+  serverTimestamp,
+} from 'firebase/firestore'
+import { db } from './firebase.js'
+
+// Các loại đồ. "id" được lưu vào Firestore, "label" và "emoji" để hiện lên màn hình.
+// Muốn đổi chữ thì sửa "label". Đừng đổi "id" vì dữ liệu đã lưu đang dùng nó
+// (và nhớ sửa danh sách tương ứng trong firestore.rules nếu thêm loại mới).
+export const CATEGORIES = [
+  { id: 'top', label: 'Áo', emoji: '👕' },
+  { id: 'bottom', label: 'Quần', emoji: '👖' },
+  { id: 'dress', label: 'Váy, đầm', emoji: '👗' },
+  { id: 'outer', label: 'Áo khoác', emoji: '🧥' },
+  { id: 'shoes', label: 'Giày dép', emoji: '👟' },
+  { id: 'accessory', label: 'Phụ kiện', emoji: '👜' },
+  { id: 'other', label: 'Khác', emoji: '📦' },
+]
+
+export function getCategory(id) {
+  return CATEGORIES.find((c) => c.id === id) ?? CATEGORIES.at(-1)
+}
+
+// Quần áo của mỗi người nằm ở: users/{mã người dùng}/items
+function itemsOf(uid) {
+  return collection(db, 'users', uid, 'items')
+}
+
+// Danh sách quần áo (mới thêm lên đầu), tự cập nhật mỗi khi thêm / xóa
+export function useItems(uid) {
+  const [items, setItems] = useState(null) // null = đang tải
+  const [error, setError] = useState(null)
+
+  useEffect(() => {
+    const newestFirst = query(itemsOf(uid), orderBy('createdAt', 'desc'))
+    // onSnapshot trả về hàm "ngừng theo dõi", React gọi nó khi rời màn hình
+    return onSnapshot(
+      newestFirst,
+      (snapshot) => {
+        setItems(snapshot.docs.map((d) => ({ id: d.id, ...d.data() })))
+        setError(null)
+      },
+      (err) => {
+        console.error(err)
+        setError(err)
+      },
+    )
+  }, [uid])
+
+  return { items, error }
+}
+
+export function addItem(uid, { name, category, color }) {
+  return addDoc(itemsOf(uid), {
+    name,
+    category,
+    color,
+    createdAt: serverTimestamp(), // giờ của máy chủ, không phụ thuộc giờ điện thoại
+  })
+}
+
+export function deleteItem(uid, itemId) {
+  return deleteDoc(doc(itemsOf(uid), itemId))
+}
+
+// Đổi mã lỗi của Firestore thành câu tiếng Việt dễ hiểu
+export function dbErrorMessage(error) {
+  switch (error?.code) {
+    case 'permission-denied':
+      return 'Không có quyền đọc/ghi dữ liệu. Kiểm tra tab Rules của Firestore: đã dán đúng quy tắc và bấm Publish chưa?'
+    case 'not-found':
+      return 'Chưa có cơ sở dữ liệu. Vào Firebase Console → Firestore → Create database.'
+    case 'unavailable':
+      return 'Không kết nối được máy chủ. Kiểm tra Internet rồi thử lại.'
+    default:
+      return `Có lỗi với dữ liệu (${error?.code || 'lỗi không rõ'}). Thử lại sau nhé.`
+  }
+}

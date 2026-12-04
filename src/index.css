@@ -5,6 +5,7 @@
   --text: #2b2622; /* chữ chính */
   --muted: #7a716a; /* chữ phụ */
   --accent: #b5562f; /* màu nhấn */
+  --accent-dark: #96441f; /* màu nhấn đậm hơn (khi rê chuột) */
   --border: #e7dfd6;
   --hover-bg: #efe8df; /* nền nút khi rê chuột */
   --warning-bg: #fff4e5; /* nền thẻ cảnh báo */
@@ -77,6 +78,12 @@ code {
   outline-offset: 2px;
 }
 
+/* Nút chính, màu nhấn (Thêm vào tủ) */
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
 /* Nút trắng có viền (đăng nhập Google) */
 .btn-light {
   background: var(--surface);
@@ -94,10 +101,71 @@ code {
   font-weight: 500;
 }
 
+/* Nút chỉ có biểu tượng (ví dụ: thùng rác) */
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.icon-btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
 /* Chỉ đổi màu khi rê chuột (máy tính), tránh bị "dính" màu trên điện thoại */
 @media (hover: hover) {
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-dark);
+  }
+
   .btn-light:hover:not(:disabled),
   .btn-ghost:hover {
     background: var(--hover-bg);
   }
+
+  .icon-btn:hover {
+    background: var(--hover-bg);
+    color: var(--error);
+  }
+}
+
+/* ===== Ô nhập liệu dùng chung ===== */
+.field {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.field > span {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+/* Cỡ chữ 16px: iPhone không tự phóng to màn hình khi bấm vào ô nhập */
+.field input,
+.field select {
+  width: 100%;
+  height: 44px; /* ô chọn và ô gõ chữ cao bằng nhau */
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+
+.field input:focus,
+.field select:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
 }

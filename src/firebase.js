@@ -1,5 +1,6 @@
 import { initializeApp } from 'firebase/app'
 import { GoogleAuthProvider, getAuth } from 'firebase/auth'
+import { getFirestore } from 'firebase/firestore'
 
 // Cấu hình Firebase, đọc từ file .env.local (xem mẫu trong .env.example).
 // Vite chỉ đưa vào web những biến có tên bắt đầu bằng VITE_.
@@ -35,3 +36,6 @@ if (auth) auth.languageCode = 'vi' // cửa sổ đăng nhập Google hiện ti�
 export const googleProvider = new GoogleAuthProvider()
 // Luôn cho chọn tài khoản, tiện khi máy có nhiều tài khoản Google
 googleProvider.setCustomParameters({ prompt: 'select_account' })
+
+// Cơ sở dữ liệu (Cloud Firestore)
+export const db = app ? getFirestore(app) : null

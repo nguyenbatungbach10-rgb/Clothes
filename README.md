@@ -33,6 +33,18 @@ Bật một lần trong Firebase Console: **Security → Authentication → Sign
 Firebase chỉ cho đăng nhập trên các tên miền đã khai báo (mặc định có `localhost`).
 Khi đưa web lên mạng (Vercel), thêm tên miền mới ở **Authentication → Settings → Authorized domains**.
 
+## Cơ sở dữ liệu Firestore
+
+1. Firebase Console → **Databases & Storage → Firestore → Create database**:
+   chọn **Standard edition**, Location **asia-southeast1 (Singapore)**, **Start in production mode**.
+2. Mở tab **Rules**, xóa hết nội dung cũ, dán toàn bộ file [`firestore.rules`](firestore.rules) vào rồi bấm **Publish**.
+
+Mỗi khi file `firestore.rules` thay đổi, nhớ dán lại và bấm **Publish**.
+
+Dữ liệu được lưu ở `users/{mã người dùng}/items/{mã món đồ}`, mỗi món gồm:
+`name` (tên), `category` (loại), `color` (màu), `createdAt` (lúc thêm, giờ máy chủ).
+Quy tắc bảo mật chỉ cho chủ tủ đồ xem, thêm, xóa đồ của mình và chặn dữ liệu sai.
+
 ## Các lệnh
 
 | Lệnh              | Tác dụng                                                     |
@@ -49,10 +61,13 @@ index.html       trang HTML gốc (tiêu đề tab, icon)
 .env.example     mẫu cấu hình Firebase (bản thật để trong .env.local)
 public/          file tĩnh, dùng nguyên như vậy (favicon.svg)
 src/main.jsx     điểm khởi động của React
+firestore.rules  quy tắc bảo mật Firestore (dán vào Firebase Console)
 src/firebase.js  kết nối Firebase
 src/auth.js      đăng nhập, đăng xuất, biết ai đang đăng nhập
+src/items.js     thêm, xóa, lấy danh sách quần áo; danh sách loại đồ
 src/App.jsx      chọn màn hình: cảnh báo cấu hình / đăng nhập / màn hình chính
-src/components/  các màn hình (ConfigWarning, LoginScreen, HomeScreen)
+src/components/  các màn hình và khối giao diện (LoginScreen, HomeScreen,
+                 AddItemForm, ItemList, ConfigWarning)
 src/App.css      bố cục các màn hình
 src/index.css    màu sắc, font, nút bấm dùng chung
 ```

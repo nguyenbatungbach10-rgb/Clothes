@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { logout } from '../auth.js'
+import AddItemForm from './AddItemForm.jsx'
+import ItemList from './ItemList.jsx'
 
 // Màn hình chính sau khi đăng nhập
 function HomeScreen({ user }) {
-  const name = user.displayName || user.email
-
   return (
     <main className="app">
       <header className="topbar">
@@ -17,23 +17,18 @@ function HomeScreen({ user }) {
         </div>
       </header>
 
-      <section className="card">
-        <h2>Xin chào, {name} 👋</h2>
-        <p>
-          Bạn đang đăng nhập bằng <strong>{user.email}</strong>.
-        </p>
-        <p className="muted">
-          Tủ đồ đang trống. Bước sau sẽ làm chức năng thêm quần áo.
-        </p>
-      </section>
+      <AddItemForm uid={user.uid} />
+      <ItemList uid={user.uid} />
     </main>
   )
 }
 
 // Ảnh đại diện Google. Không có ảnh (hoặc ảnh lỗi) thì hiện chữ cái đầu của tên.
+// Rê chuột vào ảnh (trên máy tính) sẽ thấy email đang đăng nhập.
 function Avatar({ user }) {
   const [broken, setBroken] = useState(false)
   const name = user.displayName || user.email || '?'
+  const tooltip = user.email ? `${name} (${user.email})` : name
 
   if (user.photoURL && !broken) {
     return (
@@ -41,6 +36,7 @@ function Avatar({ user }) {
         className="avatar"
         src={user.photoURL}
         alt={name}
+        title={tooltip}
         referrerPolicy="no-referrer"
         onError={() => setBroken(true)}
       />
@@ -48,7 +44,12 @@ function Avatar({ user }) {
   }
 
   return (
-    <span className="avatar avatar-letter" role="img" aria-label={name}>
+    <span
+      className="avatar avatar-letter"
+      role="img"
+      aria-label={name}
+      title={tooltip}
+    >
       {name.charAt(0).toUpperCase()}
     </span>
   )

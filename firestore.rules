@@ -1,0 +1,31 @@
+rules_version = '2';
+
+// Quy tắc bảo mật của Firestore cho app Tủ đồ.
+// Cách dùng: copy TOÀN BỘ file này, dán vào
+// Firebase Console → Firestore → tab Rules (thay hết nội dung cũ) → bấm Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Đã đăng nhập, và đúng là chủ của dữ liệu này
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    // Một món đồ hợp lệ: đủ các mục, đúng kiểu, không quá dài
+    function isValidItem(item) {
+      return item.keys().hasAll(['name', 'category', 'color', 'createdAt'])
+        && item.keys().hasOnly(['name', 'category', 'color', 'createdAt'])
+        && item.name is string && item.name.size() >= 1 && item.name.size() <= 80
+        && item.category in ['top', 'bottom', 'dress', 'outer', 'shoes', 'accessory', 'other']
+        && item.color is string && item.color.size() <= 30
+        && item.createdAt == request.time;
+    }
+
+    // Quần áo của mỗi người: users/{mã người dùng}/items/{mã món đồ}
+    // Chỉ chủ tủ đồ mới xem, thêm, xóa được.
+    match /users/{userId}/items/{itemId} {
+      allow read, delete: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidItem(request.resource.data);
+    }
+  }
+}

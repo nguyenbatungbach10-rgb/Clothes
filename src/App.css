@@ -5,14 +5,9 @@
   padding: 24px 16px;
 }
 
-.app-header h1 {
+.page-title {
   font-size: 1.75rem;
   color: var(--accent);
-}
-
-.app-header p {
-  margin-top: 4px;
-  color: var(--muted);
 }
 
 .card {
@@ -36,6 +31,88 @@
 .card-warning {
   background: var(--warning-bg);
   border-color: var(--warning-border);
+}
+
+/* Chữ "Đang tải…" nằm giữa màn hình */
+.loading {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+/* ===== Màn hình đăng nhập: nội dung nằm giữa màn hình ===== */
+.login {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+
+.login-box {
+  width: 100%;
+  max-width: 360px;
+  text-align: center;
+}
+
+.login-logo {
+  width: 72px;
+  height: 72px;
+}
+
+.login-box h1 {
+  margin-top: 16px;
+  font-size: 1.75rem;
+  color: var(--accent);
+}
+
+.login-subtitle {
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+.login-box .btn {
+  width: 100%;
+  margin-top: 32px;
+}
+
+.login-box .error {
+  margin-top: 16px;
+}
+
+/* ===== Thanh trên cùng: tên app bên trái, người dùng bên phải ===== */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.topbar-title {
+  font-size: 1.35rem;
+  color: var(--accent);
+}
+
+.topbar-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.avatar-letter {
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
 }
 
 /* Màn hình từ 768px trở lên (máy tính bảng, máy tính): nới rộng ra */

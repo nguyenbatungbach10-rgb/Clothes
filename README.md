@@ -26,6 +26,13 @@ Sau đó mở địa chỉ hiện trong terminal (thường là http://localhost
 File `.env.local` chỉ nằm trên máy bạn, không bị đẩy lên GitHub.
 Thiếu hoặc sai cấu hình thì trang web sẽ hiện khung cảnh báo màu cam, ghi rõ mục nào bị sai.
 
+## Đăng nhập bằng Google
+
+Bật một lần trong Firebase Console: **Security → Authentication → Sign-in method → Google → Enable → Save**.
+
+Firebase chỉ cho đăng nhập trên các tên miền đã khai báo (mặc định có `localhost`).
+Khi đưa web lên mạng (Vercel), thêm tên miền mới ở **Authentication → Settings → Authorized domains**.
+
 ## Các lệnh
 
 | Lệnh              | Tác dụng                                                     |
@@ -43,7 +50,9 @@ index.html       trang HTML gốc (tiêu đề tab, icon)
 public/          file tĩnh, dùng nguyên như vậy (favicon.svg)
 src/main.jsx     điểm khởi động của React
 src/firebase.js  kết nối Firebase
-src/App.jsx      giao diện chính
-src/App.css      style riêng của App
-src/index.css    màu sắc, font dùng chung
+src/auth.js      đăng nhập, đăng xuất, biết ai đang đăng nhập
+src/App.jsx      chọn màn hình: cảnh báo cấu hình / đăng nhập / màn hình chính
+src/components/  các màn hình (ConfigWarning, LoginScreen, HomeScreen)
+src/App.css      bố cục các màn hình
+src/index.css    màu sắc, font, nút bấm dùng chung
 ```

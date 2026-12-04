@@ -6,8 +6,10 @@
   --muted: #7a716a; /* chữ phụ */
   --accent: #b5562f; /* màu nhấn */
   --border: #e7dfd6;
+  --hover-bg: #efe8df; /* nền nút khi rê chuột */
   --warning-bg: #fff4e5; /* nền thẻ cảnh báo */
   --warning-border: #f2c48d;
+  --error: #b42318; /* chữ báo lỗi */
   --radius: 16px;
 
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -40,4 +42,62 @@ code {
   background: var(--bg);
   font-size: 0.9em;
   overflow-wrap: anywhere; /* chữ dài tự xuống dòng, không tràn màn hình điện thoại */
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.error {
+  color: var(--error);
+}
+
+/* ===== Nút bấm dùng chung ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px; /* đủ lớn để bấm bằng ngón tay */
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Nút trắng có viền (đăng nhập Google) */
+.btn-light {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+/* Nút nhỏ, trong suốt (đăng xuất) */
+.btn-ghost {
+  min-height: 44px;
+  padding: 0 14px;
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* Chỉ đổi màu khi rê chuột (máy tính), tránh bị "dính" màu trên điện thoại */
+@media (hover: hover) {
+  .btn-light:hover:not(:disabled),
+  .btn-ghost:hover {
+    background: var(--hover-bg);
+  }
 }

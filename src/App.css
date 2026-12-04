@@ -28,6 +28,16 @@
   font-size: 1.1rem;
 }
 
+.card p + p {
+  margin-top: 8px;
+}
+
+/* Thẻ cảnh báo (ví dụ: thiếu cấu hình Firebase) */
+.card-warning {
+  background: var(--warning-bg);
+  border-color: var(--warning-border);
+}
+
 /* Màn hình từ 768px trở lên (máy tính bảng, máy tính): nới rộng ra */
 @media (min-width: 768px) {
   .app {

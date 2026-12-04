@@ -6,6 +6,8 @@
   --muted: #7a716a; /* chữ phụ */
   --accent: #b5562f; /* màu nhấn */
   --border: #e7dfd6;
+  --warning-bg: #fff4e5; /* nền thẻ cảnh báo */
+  --warning-border: #f2c48d;
   --radius: 16px;
 
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -37,4 +39,5 @@ code {
   border-radius: 6px;
   background: var(--bg);
   font-size: 0.9em;
+  overflow-wrap: anywhere; /* chữ dài tự xuống dòng, không tràn màn hình điện thoại */
 }

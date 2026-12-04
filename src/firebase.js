@@ -1,0 +1,30 @@
+import { initializeApp } from 'firebase/app'
+
+// Cấu hình Firebase, đọc từ file .env.local (xem mẫu trong .env.example).
+// Vite chỉ đưa vào web những biến có tên bắt đầu bằng VITE_.
+const firebaseConfig = {
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+}
+
+const keys = Object.keys(firebaseConfig)
+
+// Mục còn trống: chưa tạo .env.local, hoặc gõ sai tên biến
+export const missingKeys = keys.filter((key) => !firebaseConfig[key])
+
+// Mục bị dính dấu ngoặc kép, dấu phẩy hoặc dấu cách khi copy
+export const invalidKeys = keys.filter((key) =>
+  /["',\s]/.test(firebaseConfig[key] ?? ''),
+)
+
+export const isFirebaseReady =
+  missingKeys.length === 0 && invalidKeys.length === 0
+
+// Chỉ khởi động Firebase khi cấu hình đầy đủ và đúng định dạng
+export const app = isFirebaseReady ? initializeApp(firebaseConfig) : null
+
+export const projectId = firebaseConfig.projectId

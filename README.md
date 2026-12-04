@@ -16,6 +16,16 @@ npm run dev
 
 Sau đó mở địa chỉ hiện trong terminal (thường là http://localhost:5173).
 
+## Cấu hình Firebase
+
+1. Tạo file `.env.local` ở thư mục gốc (cùng chỗ với `package.json`).
+2. Copy nội dung file `.env.example` vào, điền giá trị lấy từ Firebase Console
+   (⚙️ Project settings → General → Your apps → Config).
+3. Tắt server (Ctrl+C) rồi chạy lại `npm run dev`.
+
+File `.env.local` chỉ nằm trên máy bạn, không bị đẩy lên GitHub.
+Thiếu hoặc sai cấu hình thì trang web sẽ hiện khung cảnh báo màu cam, ghi rõ mục nào bị sai.
+
 ## Các lệnh
 
 | Lệnh              | Tác dụng                                                     |
@@ -28,10 +38,12 @@ Sau đó mở địa chỉ hiện trong terminal (thường là http://localhost
 ## Cấu trúc thư mục
 
 ```
-index.html      trang HTML gốc (tiêu đề tab, icon)
-public/         file tĩnh, dùng nguyên như vậy (favicon.svg)
-src/main.jsx    điểm khởi động của React
-src/App.jsx     giao diện chính
-src/App.css     style riêng của App
-src/index.css   màu sắc, font dùng chung
+index.html       trang HTML gốc (tiêu đề tab, icon)
+.env.example     mẫu cấu hình Firebase (bản thật để trong .env.local)
+public/          file tĩnh, dùng nguyên như vậy (favicon.svg)
+src/main.jsx     điểm khởi động của React
+src/firebase.js  kết nối Firebase
+src/App.jsx      giao diện chính
+src/App.css      style riêng của App
+src/index.css    màu sắc, font dùng chung
 ```

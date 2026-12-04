@@ -54,20 +54,44 @@ Quy tắc bảo mật chỉ cho chủ tủ đồ xem, thêm, xóa đồ của m�
 | `npm run preview` | Xem thử bản đã đóng gói                                      |
 | `npm run lint`    | Kiểm tra lỗi trong code                                      |
 
+## Giao diện
+
+- Trắng đen như cửa hàng thời trang, một màu nhấn xanh coban. Màu sắc chính đến từ quần áo của bạn:
+  mỗi món được vẽ đúng loại (áo, quần, váy…) và tô đúng màu bạn gõ.
+- Gõ màu bằng chữ, có dấu hay không dấu đều được: "Trắng", "xanh navy", "xanh dam", "đen trắng", "hoa nhí"…
+  Danh sách tên màu nằm trong `src/colors.js`, muốn thêm màu thì thêm vào đó.
+- Tự đổi sang nền tối khi điện thoại hoặc máy tính đang bật chế độ tối.
+- Font Be Vietnam Pro được đóng gói cùng web (không tải từ Google Fonts).
+
 ## Cấu trúc thư mục
 
 ```
-index.html       trang HTML gốc (tiêu đề tab, icon)
+index.html       trang HTML gốc (tiêu đề tab, icon, màu thanh trình duyệt)
 .env.example     mẫu cấu hình Firebase (bản thật để trong .env.local)
 public/          file tĩnh, dùng nguyên như vậy (favicon.svg)
-src/main.jsx     điểm khởi động của React
 firestore.rules  quy tắc bảo mật Firestore (dán vào Firebase Console)
+src/main.jsx     điểm khởi động của React
 src/firebase.js  kết nối Firebase
 src/auth.js      đăng nhập, đăng xuất, biết ai đang đăng nhập
 src/items.js     thêm, xóa, lấy danh sách quần áo; danh sách loại đồ
+src/colors.js    đọc chữ màu ("xanh navy") thành màu thật để vẽ
+src/insights.js  đếm theo loại, gom theo màu, câu nhận xét tủ đồ
+src/useToast.js  thông báo ngắn ở cuối màn hình
 src/App.jsx      chọn màn hình: cảnh báo cấu hình / đăng nhập / màn hình chính
-src/components/  các màn hình và khối giao diện (LoginScreen, HomeScreen,
-                 AddItemForm, ItemList, ConfigWarning)
+src/components/
+  LoginScreen      màn hình đăng nhập (có hình minh họa thanh treo đồ)
+  HomeScreen       màn hình chính, ghép các phần bên dưới
+  TopBar           thanh trên cùng, menu tài khoản
+  Overview         tiêu đề, số món, nhận xét, bảng màu
+  FilterBar        nút lọc theo loại, ô tìm kiếm
+  ItemGrid         lưới thẻ món đồ
+  AddItemSheet     khung "Thêm món đồ" (có xem trước)
+  ConfirmDialog    hỏi lại trước khi xóa
+  Sheet, Toast     khung nổi và thông báo dùng chung
+  Garment          hình vẽ từng loại đồ và biểu tượng
+  ClosetArt        hình minh họa thanh treo đồ
+  Brand, Icons     logo và các biểu tượng nhỏ
+  ConfigWarning    hướng dẫn khi thiếu cấu hình Firebase
+src/index.css    màu sắc (sáng và tối), font, nút bấm, ô nhập dùng chung
 src/App.css      bố cục các màn hình
-src/index.css    màu sắc, font, nút bấm dùng chung
 ```

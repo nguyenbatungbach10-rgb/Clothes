@@ -11,17 +11,18 @@ import {
 } from 'firebase/firestore'
 import { db } from './firebase.js'
 
-// Các loại đồ. "id" được lưu vào Firestore, "label" và "emoji" để hiện lên màn hình.
+// Các loại đồ. "id" được lưu vào Firestore, "label" để hiện lên màn hình
+// (hình vẽ của từng loại nằm trong components/Garment.jsx).
 // Muốn đổi chữ thì sửa "label". Đừng đổi "id" vì dữ liệu đã lưu đang dùng nó
 // (và nhớ sửa danh sách tương ứng trong firestore.rules nếu thêm loại mới).
 export const CATEGORIES = [
-  { id: 'top', label: 'Áo', emoji: '👕' },
-  { id: 'bottom', label: 'Quần', emoji: '👖' },
-  { id: 'dress', label: 'Váy, đầm', emoji: '👗' },
-  { id: 'outer', label: 'Áo khoác', emoji: '🧥' },
-  { id: 'shoes', label: 'Giày dép', emoji: '👟' },
-  { id: 'accessory', label: 'Phụ kiện', emoji: '👜' },
-  { id: 'other', label: 'Khác', emoji: '📦' },
+  { id: 'top', label: 'Áo' },
+  { id: 'bottom', label: 'Quần' },
+  { id: 'dress', label: 'Váy, đầm' },
+  { id: 'outer', label: 'Áo khoác' },
+  { id: 'shoes', label: 'Giày dép' },
+  { id: 'accessory', label: 'Phụ kiện' },
+  { id: 'other', label: 'Khác' },
 ]
 
 export function getCategory(id) {

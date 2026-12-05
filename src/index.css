@@ -1,65 +1,86 @@
-/* Font Be Vietnam Pro (thiết kế riêng cho tiếng Việt), đóng gói cùng web nên không phụ thuộc Google Fonts */
+/* Font chữ, đóng gói cùng web nên không phụ thuộc Google Fonts:
+   Be Vietnam Pro (chữ thường, thiết kế riêng cho tiếng Việt)
+   Playfair Display (chữ có chân, nét thanh nét đậm như tạp chí thời trang) */
 @import '@fontsource/be-vietnam-pro/400.css';
 @import '@fontsource/be-vietnam-pro/500.css';
 @import '@fontsource/be-vietnam-pro/600.css';
 @import '@fontsource/be-vietnam-pro/700.css';
+@import '@fontsource-variable/playfair-display/wght.css';
+@import '@fontsource-variable/playfair-display/wght-italic.css';
+@import './patterns.css';
 
 /* ===== Màu sắc dùng chung. Đổi ở đây là đổi toàn bộ. =====
-   Ý tưởng: trắng đen như cửa hàng thời trang, một màu nhấn xanh coban,
-   còn màu sắc thật đến từ chính quần áo của bạn. */
+   Ý tưởng: tạp chí thời trang Thu – Đông. Giấy ngà, mực nâu đen, khối nâu espresso,
+   điểm nhấn đỏ rượu vang và vàng bơ (thước dây). Màu rực nhất đến từ chính quần áo của bạn. */
 :root {
   color-scheme: light;
-  --bg: #ffffff; /* nền trang */
-  --surface: #ffffff; /* nền khung nổi, ô nhập */
-  --studio: #f2f1ee; /* nền "phòng chụp" phía sau món đồ */
-  --studio-hover: #e9e8e4;
-  --ink: #151515; /* chữ chính, nút chính */
-  --ink-2: #5f5f5c; /* chữ phụ */
-  --ink-3: #9b9b97; /* chữ gợi ý, thanh treo */
-  --line: #e8e7e3; /* đường kẻ mảnh */
-  --line-strong: #d4d3cf; /* viền ô nhập, nút */
-  --on-ink: #ffffff; /* chữ trên nút chính */
-  --brand: #3346d3; /* màu logo */
-  --accent: #3346d3; /* màu nhấn: viền khi chọn, liên kết */
-  --accent-soft: #eef0fd;
-  --accent-ink: #2b3aa8; /* chữ trên nền nhấn nhạt */
-  --danger: #c4312a;
+  --bg: #f6f2eb; /* nền trang: giấy ngà */
+  --surface: #fffdf9; /* nền khung nổi, ô nhập */
+  --studio: #ebe4d9; /* nền "phòng chụp" phía sau món đồ */
+  --studio-hover: #e3dbce;
+  --ink: #1b1713; /* chữ chính, nút chính */
+  --ink-2: #6b6259; /* chữ phụ */
+  --ink-3: #a1978c; /* chữ gợi ý, thanh treo */
+  --line: #e2d9cc; /* đường kẻ mảnh */
+  --line-strong: #cdc2b3; /* viền ô nhập, nút */
+  --on-ink: #fbf8f3; /* chữ trên nút chính */
+  --brand: #7d1f2c; /* màu logo: đỏ rượu vang */
+  --accent: #8a2633; /* màu nhấn: viền khi chọn, số liệu */
+  --accent-soft: #f2e2df;
+  --accent-ink: #6f1c27; /* chữ trên nền nhấn nhạt */
+  --butter: #ecd27e; /* vàng bơ: thước dây */
+  --hero-bg: #2b221c; /* khối nâu espresso */
+  --hero-ink: #f6efe4;
+  --hero-ink-2: #c4b5a2;
+  --hero-line: rgb(246 239 228 / 0.16);
+  --pat-ink: rgb(43 34 28 / 0.07); /* màu họa tiết vải */
+  --pat-ink-strong: rgb(43 34 28 / 0.13);
+  --danger: #b4302a;
   --on-danger: #ffffff;
-  --success: #1d7742;
-  --warning-bg: #fff7ea;
-  --warning-line: #efcf9c;
+  --success: #2b6b3f;
+  --warning-bg: #fbf0dc;
+  --warning-line: #e6c88f;
   --warning-ink: #6f4509;
-  --swatch-ring: rgb(0 0 0 / 0.14); /* viền mảnh quanh chấm màu (để thấy được màu trắng) */
-  --shadow-pop: 0 12px 32px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.06);
-  --radius: 16px;
+  --swatch-ring: rgb(27 23 19 / 0.16); /* viền mảnh quanh chấm màu (để thấy được màu trắng) */
+  --shadow-pop: 0 14px 36px rgb(43 34 28 / 0.16), 0 2px 6px rgb(43 34 28 / 0.08);
+  --radius: 14px;
   --font: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --serif: 'Playfair Display Variable', 'Playfair Display', Georgia, 'Times New Roman', serif;
 }
 
 /* Chế độ tối: tự bật theo cài đặt của điện thoại / máy tính */
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --bg: #0f0f11;
-    --surface: #18181b;
-    --studio: #232327;
-    --studio-hover: #2b2b30;
-    --ink: #f1f1ee;
-    --ink-2: #a6a6a2;
-    --ink-3: #6a6a6e;
-    --line: #2a2a2f;
-    --line-strong: #3b3b41;
-    --on-ink: #111111;
-    --accent: #8f9cff;
-    --accent-soft: #1f2347;
-    --accent-ink: #c1c8ff;
+    --bg: #12100e;
+    --surface: #1c1916;
+    --studio: #26211d;
+    --studio-hover: #2e2824;
+    --ink: #f3ede4;
+    --ink-2: #b2a799;
+    --ink-3: #776c61;
+    --line: #2f2925;
+    --line-strong: #433b35;
+    --on-ink: #16120f;
+    --brand: #8f2734;
+    --accent: #e48a94;
+    --accent-soft: #3a1f23;
+    --accent-ink: #f2bcc2;
+    --butter: #d8bd68;
+    --hero-bg: #211a16;
+    --hero-ink: #f6efe4;
+    --hero-ink-2: #b8a894;
+    --hero-line: rgb(246 239 228 / 0.14);
+    --pat-ink: rgb(255 246 234 / 0.05);
+    --pat-ink-strong: rgb(255 246 234 / 0.09);
     --danger: #ff7b70;
     --on-danger: #2a0d0b;
-    --success: #62d08e;
+    --success: #74c98e;
     --warning-bg: #2a2113;
     --warning-line: #5e4a22;
     --warning-ink: #f3d095;
     --swatch-ring: rgb(255 255 255 / 0.2);
-    --shadow-pop: 0 12px 32px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.06);
+    --shadow-pop: 0 14px 36px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.06);
   }
 }
 
@@ -111,7 +132,7 @@ svg {
 code {
   padding: 2px 6px;
   border-radius: 6px;
-  background: rgb(0 0 0 / 0.06);
+  background: var(--pat-ink-strong);
   font-size: 0.88em;
   overflow-wrap: anywhere; /* chữ dài tự xuống dòng, không tràn màn hình điện thoại */
 }
@@ -206,7 +227,7 @@ code {
 /* Chỉ đổi màu khi rê chuột (máy tính), tránh bị "dính" màu trên điện thoại */
 @media (hover: hover) {
   .btn-primary:hover:not(:disabled) {
-    background: #333333;
+    background: #3a322b;
   }
 
   .btn-secondary:hover:not(:disabled),
@@ -223,7 +244,7 @@ code {
 
 @media (hover: hover) and (prefers-color-scheme: dark) {
   .btn-primary:hover:not(:disabled) {
-    background: #d6d6d2;
+    background: #ddd4c7;
   }
 
   .btn-danger:hover {

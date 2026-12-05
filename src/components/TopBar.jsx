@@ -1,14 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
 import { logout } from '../auth.js'
+import { seasonOf } from '../outfit.js'
 import Brand from './Brand.jsx'
-import { LogOutIcon, PlusIcon } from './Icons.jsx'
+import { HangerIcon, LogOutIcon, PlusIcon } from './Icons.jsx'
 
-// Thanh trên cùng: logo bên trái; nút "Thêm món" (máy tính) và ảnh đại diện bên phải
+// Thanh trên cùng kiểu trang thời trang: tên app ở giữa,
+// bên trái là mùa (máy tính) hoặc logo (điện thoại), bên phải là nút "Thêm món" và tài khoản
 function TopBar({ user, onAdd }) {
   return (
     <header className="topbar">
       <div className="topbar-inner">
-        <Brand />
+        <div className="topbar-left">
+          <span className="brand-mark mobile-only" aria-hidden="true">
+            <HangerIcon size={18} strokeWidth="2" />
+          </span>
+          <span className="topbar-season desktop-only">{seasonOf().label}</span>
+        </div>
+        <Brand mark={false} />
         <div className="topbar-actions">
           <button type="button" className="btn btn-primary btn-sm desktop-only" onClick={onAdd}>
             <PlusIcon size={18} />

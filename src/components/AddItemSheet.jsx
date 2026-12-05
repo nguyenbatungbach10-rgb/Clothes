@@ -63,7 +63,7 @@ function AddItemSheet({ uid, open, onClose }) {
         <div className="sheet-body">
           {/* Xem trước: món đồ sẽ hiện trong tủ như thế này */}
           <div className="preview" aria-hidden="true">
-            <div className="preview-art">
+            <div className={`preview-art pat pat-${getCategory(category).pattern}`}>
               <Garment className="preview-garment" category={category} color={parsed} />
             </div>
             <div className="preview-text">

@@ -99,6 +99,45 @@ export function AlertIcon(props) {
   )
 }
 
+export function ShuffleIcon(props) {
+  return (
+    <Icon {...props}>
+      <path d="M4 7h3.5c2 0 3.2 1 4.3 2.7l1.4 2.2c1.1 1.8 2.3 2.8 4.3 2.8H20" />
+      <path d="M4 17h3.5c1.4 0 2.4-.5 3.2-1.4M13.3 8.4c.8-.9 1.8-1.4 3.2-1.4H20" />
+      <path d="M17.5 4.5L20 7l-2.5 2.5M17.5 12.2l2.5 2.5-2.5 2.5" />
+    </Icon>
+  )
+}
+
+// Ký hiệu giặt ủi trên nhãn quần áo (trang trí chân trang)
+export function CareIcons() {
+  return (
+    <div className="care-icons" aria-hidden="true">
+      <Icon size={22} strokeWidth="1.4">
+        <path d="M3 8l2 11h14l2-11" />
+        <path d="M3 8c1.5 1.4 3 1.4 4.5 0s3-1.4 4.5 0 3 1.4 4.5 0 3-1.4 4.5 0" />
+        <path d="M10 14.5h4" />
+      </Icon>
+      <Icon size={22} strokeWidth="1.4">
+        <path d="M12 4l9 16H3z" />
+        <path d="M5 6l14 14M19 6L5 20" />
+      </Icon>
+      <Icon size={22} strokeWidth="1.4">
+        <path d="M3 18h17l-1.2-5a5 5 0 0 0-4.9-4H7.5L6.6 11" />
+        <circle cx="12.5" cy="14.5" r=".6" fill="currentColor" />
+      </Icon>
+      <Icon size={22} strokeWidth="1.4">
+        <rect x="3.5" y="3.5" width="17" height="17" rx="2" />
+        <circle cx="12" cy="12" r="5.5" />
+      </Icon>
+      <Icon size={22} strokeWidth="1.4">
+        <circle cx="12" cy="12" r="8" />
+        <path d="M9.5 15V9h3a1.8 1.8 0 0 1 0 3.6h-3" />
+      </Icon>
+    </div>
+  )
+}
+
 // Móc treo đồ: biểu tượng của app
 export function HangerIcon(props) {
   return (

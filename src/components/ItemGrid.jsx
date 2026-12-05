@@ -3,25 +3,27 @@ import { getCategory } from '../items.js'
 import { Garment } from './Garment.jsx'
 import { TrashIcon } from './Icons.jsx'
 
-// Lưới các món đồ, mỗi món là một thẻ có hình vẽ đúng loại và đúng màu
-function ItemGrid({ items, onDelete }) {
+// Lưới các món đồ, như trang sản phẩm của cửa hàng thời trang.
+// numbers: số thứ tự của từng món (món thêm đầu tiên là No. 01)
+function ItemGrid({ items, numbers, onDelete }) {
   return (
     <ul className="grid">
       {items.map((item) => (
-        <ItemTile key={item.id} item={item} onDelete={onDelete} />
+        <ItemTile key={item.id} item={item} number={numbers.get(item.id)} onDelete={onDelete} />
       ))}
     </ul>
   )
 }
 
-function ItemTile({ item, onDelete }) {
+function ItemTile({ item, number, onDelete }) {
   const category = getCategory(item.category)
   const color = parseColor(item.color)
 
   return (
     <li className="tile">
-      {/* Ô hình (sau này có thể thay bằng ảnh chụp món đồ) */}
-      <div className="tile-art">
+      {/* Ô hình nền họa tiết vải theo loại (sau này có thể thay bằng ảnh chụp) */}
+      <div className={`tile-art pat pat-${category.pattern}`}>
+        {number && <span className="tile-no">No. {String(number).padStart(2, '0')}</span>}
         <Garment className="tile-garment" category={item.category} color={color} />
       </div>
       <button
@@ -34,22 +36,23 @@ function ItemTile({ item, onDelete }) {
         <TrashIcon size={18} />
       </button>
       <div className="tile-body">
+        <p className="tile-cat">{category.label}</p>
         <p className="tile-name">{item.name}</p>
-        <p className="tile-meta">
-          <span>{category.label}</span>
-          {item.color && (
-            <span className="tile-color">
-              {color && <span className="swatch" style={{ background: swatchBackground(color) }} />}
-              {item.color}
-            </span>
-          )}
-        </p>
+        {item.color && (
+          <p className="tile-color">
+            <span
+              className={color ? 'swatch' : 'swatch swatch-empty'}
+              style={{ background: swatchBackground(color) }}
+            />
+            {item.color}
+          </p>
+        )}
       </div>
     </li>
   )
 }
 
-// Khung xám nhấp nháy trong lúc tải danh sách
+// Khung nhấp nháy trong lúc tải danh sách
 export function GridSkeleton() {
   return (
     <ul className="grid" aria-hidden="true">
@@ -57,8 +60,8 @@ export function GridSkeleton() {
         <li key={i} className="tile tile-skeleton">
           <div className="tile-art" />
           <div className="tile-body">
-            <p className="skeleton-line" />
             <p className="skeleton-line skeleton-short" />
+            <p className="skeleton-line" />
           </div>
         </li>
       ))}

@@ -1,12 +1,14 @@
 import { HangerIcon } from './Icons.jsx'
 
-// Logo: móc treo đồ trong ô vuông bo góc, kèm tên app
-function Brand({ size = 'md' }) {
+// Logo: chữ "TỦ ĐỒ" kiểu tạp chí, có thể kèm ô vuông móc treo đồ
+function Brand({ size = 'md', mark = true }) {
   return (
     <span className={`brand brand-${size}`}>
-      <span className="brand-mark" aria-hidden="true">
-        <HangerIcon size={size === 'lg' ? 26 : 18} strokeWidth="2" />
-      </span>
+      {mark && (
+        <span className="brand-mark" aria-hidden="true">
+          <HangerIcon size={size === 'lg' ? 24 : 18} strokeWidth="2" />
+        </span>
+      )}
       <span className="brand-name">Tủ đồ</span>
     </span>
   )

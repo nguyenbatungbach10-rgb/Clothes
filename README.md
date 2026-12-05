@@ -56,12 +56,23 @@ Quy tắc bảo mật chỉ cho chủ tủ đồ xem, thêm, xóa đồ của m�
 
 ## Giao diện
 
-- Trắng đen như cửa hàng thời trang, một màu nhấn xanh coban. Màu sắc chính đến từ quần áo của bạn:
-  mỗi món được vẽ đúng loại (áo, quần, váy…) và tô đúng màu bạn gõ.
+Phong cách tạp chí thời trang: nền kem, chữ nâu đậm, màu nhấn đỏ rượu vang và vàng bơ.
+Màu sắc chính vẫn đến từ quần áo của bạn: mỗi món được vẽ đúng loại (áo, quần, váy…) và tô đúng màu bạn gõ.
+
+- **Màn hình đăng nhập** như bìa một số tạp chí: tên app cỡ lớn, nền vải houndstooth (zíc zắc răng chó), mã vạch trang trí.
+- **Dải chữ chạy** trên cùng: mùa hiện tại và vài con số của tủ đồ.
+- **Phần đầu trang** nền vải tối: số món, số màu, số loại và một ghi chú phối đồ.
+- **Gợi ý hôm nay**: mỗi ngày tự ghép một bộ từ chính tủ của bạn (áo + quần hoặc váy, thêm áo khoác khi trời lạnh,
+  giày, phụ kiện), bày kiểu "flat-lay" trên nền vải lanh. Bấm "Đổi bộ khác" để xem bộ khác.
+- **Thước dây** may đo ngăn giữa các phần.
+- **Bảng màu** như cuốn mẫu vải, mép cắt răng cưa.
+- **Bộ sưu tập**: mỗi loại đồ có một họa tiết vải riêng (sọc nhỏ, vải chéo, chấm bi, houndstooth, xương cá, chần bông, len đan),
+  thẻ món đồ được đánh số "No. 01, No. 02…" theo thứ tự thêm vào.
+- **Chân trang** có nhãn mác quần áo với ký hiệu giặt ủi.
 - Gõ màu bằng chữ, có dấu hay không dấu đều được: "Trắng", "xanh navy", "xanh dam", "đen trắng", "hoa nhí"…
   Danh sách tên màu nằm trong `src/colors.js`, muốn thêm màu thì thêm vào đó.
 - Tự đổi sang nền tối khi điện thoại hoặc máy tính đang bật chế độ tối.
-- Font Be Vietnam Pro được đóng gói cùng web (không tải từ Google Fonts).
+- Font Be Vietnam Pro (chữ thường) và Playfair Display (tiêu đề) được đóng gói cùng web, không tải từ Google Fonts.
 
 ## Cấu trúc thư mục
 
@@ -76,14 +87,17 @@ src/auth.js      đăng nhập, đăng xuất, biết ai đang đăng nhập
 src/items.js     thêm, xóa, lấy danh sách quần áo; danh sách loại đồ
 src/colors.js    đọc chữ màu ("xanh navy") thành màu thật để vẽ
 src/insights.js  đếm theo loại, gom theo màu, câu nhận xét tủ đồ
+src/outfit.js    gợi ý bộ phối đồ mỗi ngày, mùa và ngày tháng tiếng Việt
 src/useToast.js  thông báo ngắn ở cuối màn hình
 src/App.jsx      chọn màn hình: cảnh báo cấu hình / đăng nhập / màn hình chính
 src/components/
   LoginScreen      màn hình đăng nhập (có hình minh họa thanh treo đồ)
   HomeScreen       màn hình chính, ghép các phần bên dưới
   TopBar           thanh trên cùng, menu tài khoản
-  Overview         tiêu đề, số món, nhận xét, bảng màu
-  FilterBar        nút lọc theo loại, ô tìm kiếm
+  Hero             phần đầu trang: tiêu đề, số liệu, ghi chú phối đồ
+  OutfitCard       thẻ "Gợi ý hôm nay" (bộ phối đồ vẽ kiểu flat-lay)
+  SwatchBook       bảng màu kiểu cuốn mẫu vải
+  FilterBar        bộ sưu tập theo loại (nút lọc), ô tìm kiếm
   ItemGrid         lưới thẻ món đồ
   AddItemSheet     khung "Thêm món đồ" (có xem trước)
   ConfirmDialog    hỏi lại trước khi xóa
@@ -91,7 +105,9 @@ src/components/
   Garment          hình vẽ từng loại đồ và biểu tượng
   ClosetArt        hình minh họa thanh treo đồ
   Brand, Icons     logo và các biểu tượng nhỏ
+  Decor            dải chữ chạy, thước dây, tiêu đề mục, chân trang
   ConfigWarning    hướng dẫn khi thiếu cấu hình Firebase
 src/index.css    màu sắc (sáng và tối), font, nút bấm, ô nhập dùng chung
+src/patterns.css các họa tiết vải (houndstooth, xương cá, chấm bi…)
 src/App.css      bố cục các màn hình
 ```

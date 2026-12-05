@@ -44,7 +44,8 @@ function shapeOf(category) {
 
 // Phần thân hình vẽ. Dùng chung cho thẻ món đồ, khung xem trước và hình minh họa.
 // color: kết quả của parseColor() (hoặc null)
-export function GarmentShape({ category, color, patternId }) {
+// shadow: thêm bóng đổ phẳng (khi bày đồ trên mặt phẳng, kiểu flat-lay)
+export function GarmentShape({ category, color, patternId, shadow = false }) {
   const shape = shapeOf(category)
   const base = color?.hex ?? NEUTRAL
   // Viền tối hơn màu áo; áo màu rất tối thì viền sáng hơn, để nhìn rõ trên nền tối
@@ -69,6 +70,12 @@ export function GarmentShape({ category, color, patternId }) {
             ))}
           </pattern>
         </defs>
+      )}
+      {shadow && (
+        <g transform="translate(3 4)" opacity="0.14">
+          {shape.handle && <path d={shape.handle} fill="none" stroke="#2b1d12" strokeWidth="6" />}
+          <path d={shape.body} fill="#2b1d12" />
+        </g>
       )}
       {shape.handle && (
         <>

@@ -2,6 +2,8 @@ import { parseColor } from './colors.js'
 
 // Tính số liệu tổng quan của tủ đồ: đếm theo loại, gom theo màu, và một nhận xét ngắn.
 
+const MIXED = parseColor('Nhiều màu')
+
 // Viết hoa chữ đầu: "xanh navy" -> "Xanh navy"
 function capitalize(text) {
   return text.charAt(0).toUpperCase() + text.slice(1)
@@ -34,12 +36,16 @@ export function summarize(items) {
   }
 
   const colors = [...groups.values()]
-    .map((g) => ({
-      key: g.key,
-      color: g.color,
-      count: g.count,
-      label: Object.entries(g.names).sort((a, b) => b[1] - a[1])[0][0],
-    }))
+    .map((g) => {
+      // Nhóm "nhiều màu" gồm nhiều kiểu khác nhau (sọc, hoa nhí...) thì gọi chung là "Nhiều màu"
+      const mixed = g.color.multi && Object.keys(g.names).length > 1
+      return {
+        key: g.key,
+        color: mixed ? MIXED : g.color,
+        count: g.count,
+        label: mixed ? MIXED.label : Object.entries(g.names).sort((a, b) => b[1] - a[1])[0][0],
+      }
+    })
     .sort((a, b) => b.count - a.count)
 
   return { total: items.length, byCategory, colors, noColor, neutral, colored }

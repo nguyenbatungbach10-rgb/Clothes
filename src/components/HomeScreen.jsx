@@ -2,14 +2,17 @@ import { useMemo, useState } from 'react'
 import { plain } from '../colors.js'
 import { insightOf, summarize } from '../insights.js'
 import { dbErrorMessage, deleteItem, getCategory, useItems } from '../items.js'
+import { seasonOf } from '../outfit.js'
 import { useToast } from '../useToast.js'
 import AddItemSheet from './AddItemSheet.jsx'
 import ClosetArt from './ClosetArt.jsx'
 import ConfirmDialog from './ConfirmDialog.jsx'
-import FilterBar from './FilterBar.jsx'
+import { Footer, Marquee, SectionHead, TapeMeasure } from './Decor.jsx'
+import { Collections, SearchBox } from './FilterBar.jsx'
+import Hero from './Hero.jsx'
 import { AlertIcon, PlusIcon } from './Icons.jsx'
 import ItemGrid, { GridSkeleton } from './ItemGrid.jsx'
-import Overview from './Overview.jsx'
+import SwatchBook from './SwatchBook.jsx'
 import Toast from './Toast.jsx'
 import TopBar from './TopBar.jsx'
 
@@ -30,6 +33,13 @@ function HomeScreen({ user }) {
 
   const summary = useMemo(() => (items ? summarize(items) : null), [items])
   const insight = summary ? insightOf(summary) : null
+  const season = seasonOf()
+
+  // Số thứ tự cố định của từng món: món thêm sớm nhất là No. 01
+  const numbers = useMemo(
+    () => new Map((items ?? []).map((item, i) => [item.id, items.length - i])),
+    [items],
+  )
 
   // Loại đang lọc không còn món nào (ví dụ vừa xóa hết) thì quay về "Tất cả"
   const activeFilter = summary?.byCategory[filter] ? filter : 'all'
@@ -63,10 +73,19 @@ function HomeScreen({ user }) {
 
   const openAdd = () => setAdding(true)
 
+  // Chữ chạy trên cùng: mùa và vài con số của tủ đồ
+  const marquee = [
+    season.label,
+    summary ? `${summary.total} món trong tủ` : 'Tủ đồ của bạn',
+    summary?.colors.length ? `${summary.colors.length} màu sắc` : 'Bảng màu của riêng bạn',
+    'Gợi ý phối đồ mỗi ngày',
+    'Chỉ bạn xem được tủ đồ của mình',
+  ]
+
   let content
   if (error) {
     content = (
-      <div className="notice notice-warning" role="alert">
+      <div className="notice" role="alert">
         <AlertIcon />
         <p>{dbErrorMessage(error)}</p>
       </div>
@@ -77,17 +96,15 @@ function HomeScreen({ user }) {
     content = <EmptyCloset onAdd={openAdd} />
   } else {
     content = (
-      <section className="wardrobe" aria-label="Các món đồ trong tủ">
-        <FilterBar
+      <>
+        <Collections
           counts={summary.byCategory}
           total={summary.total}
           filter={activeFilter}
           onFilter={setFilter}
-          search={search}
-          onSearch={setSearch}
         />
         {visible.length > 0 ? (
-          <ItemGrid items={visible} onDelete={setToDelete} />
+          <ItemGrid items={visible} numbers={numbers} onDelete={setToDelete} />
         ) : (
           <div className="no-results">
             <p>
@@ -99,18 +116,43 @@ function HomeScreen({ user }) {
             </button>
           </div>
         )}
-      </section>
+      </>
     )
   }
 
   return (
     <div className="home">
+      <Marquee texts={marquee} />
       <TopBar user={user} onAdd={openAdd} />
 
-      <main className="page">
-        <Overview summary={summary} insight={insight} failed={Boolean(error)} />
-        {content}
+      <main>
+        <Hero items={items} summary={summary} insight={insight} failed={Boolean(error)} />
+        <TapeMeasure className="tape-divider" />
+
+        <div className="page">
+          <SwatchBook summary={summary} />
+
+          <section className="section" aria-labelledby="collection-title">
+            <SectionHead
+              title={<span id="collection-title">Bộ sưu tập</span>}
+              aside={items?.length ? `Đang xem ${visible.length} / ${items.length} món` : null}
+            >
+              {items?.length > 0 && <SearchBox value={search} onChange={setSearch} />}
+            </SectionHead>
+            {content}
+          </section>
+        </div>
       </main>
+
+      <Footer
+        season={season.label}
+        lines={[
+          summary
+            ? `Thành phần: ${summary.total} món, ${summary.colors.length} màu`
+            : 'Thành phần: quần áo của bạn',
+          'Bảo quản: chỉ bạn xem được',
+        ]}
+      />
 
       {items?.length > 0 && (
         <button type="button" className="fab" onClick={openAdd}>
@@ -129,15 +171,15 @@ function HomeScreen({ user }) {
 // Tủ đồ chưa có gì: thanh treo trống và nút thêm món đầu tiên
 function EmptyCloset({ onAdd }) {
   return (
-    <section className="empty">
+    <div className="empty pat pat-pinstripe">
       <ClosetArt variant="empty" className="empty-art" />
-      <h2>Tủ đồ còn trống</h2>
+      <h3>Tủ đồ còn trống</h3>
       <p>Thêm món đầu tiên, chỉ cần tên, loại và màu. Ví dụ: Áo sơ mi trắng.</p>
       <button type="button" className="btn btn-primary" onClick={onAdd}>
         <PlusIcon size={18} />
         Thêm món đầu tiên
       </button>
-    </section>
+    </div>
   )
 }
 

@@ -1,0 +1,353 @@
+/* Font chữ, đóng gói cùng web nên không phụ thuộc Google Fonts:
+   Be Vietnam Pro (chữ thường, thiết kế riêng cho tiếng Việt)
+   Playfair Display (chữ có chân, nét thanh nét đậm như tạp chí thời trang) */
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/500.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+@import '@fontsource/be-vietnam-pro/700.css';
+@import '@fontsource-variable/playfair-display/wght.css';
+@import '@fontsource-variable/playfair-display/wght-italic.css';
+@import './patterns.css';
+
+/* ===== Màu sắc dùng chung. Đổi ở đây là đổi toàn bộ. =====
+   Ý tưởng: tạp chí thời trang Thu – Đông. Giấy ngà, mực nâu đen, khối nâu espresso,
+   điểm nhấn đỏ rượu vang và vàng bơ (thước dây). Màu rực nhất đến từ chính quần áo của bạn. */
+:root {
+  color-scheme: light;
+  --bg: #f6f2eb; /* nền trang: giấy ngà */
+  --surface: #fffdf9; /* nền khung nổi, ô nhập */
+  --studio: #ebe4d9; /* nền "phòng chụp" phía sau món đồ */
+  --studio-hover: #e3dbce;
+  --ink: #1b1713; /* chữ chính, nút chính */
+  --ink-2: #6b6259; /* chữ phụ */
+  --ink-3: #a1978c; /* chữ gợi ý, thanh treo */
+  --line: #e2d9cc; /* đường kẻ mảnh */
+  --line-strong: #cdc2b3; /* viền ô nhập, nút */
+  --on-ink: #fbf8f3; /* chữ trên nút chính */
+  --brand: #7d1f2c; /* màu logo: đỏ rượu vang */
+  --accent: #8a2633; /* màu nhấn: viền khi chọn, số liệu */
+  --accent-soft: #f2e2df;
+  --accent-ink: #6f1c27; /* chữ trên nền nhấn nhạt */
+  --butter: #ecd27e; /* vàng bơ: thước dây */
+  --hero-bg: #2b221c; /* khối nâu espresso */
+  --hero-ink: #f6efe4;
+  --hero-ink-2: #c4b5a2;
+  --hero-line: rgb(246 239 228 / 0.16);
+  --pat-ink: rgb(43 34 28 / 0.07); /* màu họa tiết vải */
+  --pat-ink-strong: rgb(43 34 28 / 0.13);
+  --danger: #b4302a;
+  --on-danger: #ffffff;
+  --success: #2b6b3f;
+  --warning-bg: #fbf0dc;
+  --warning-line: #e6c88f;
+  --warning-ink: #6f4509;
+  --swatch-ring: rgb(27 23 19 / 0.16); /* viền mảnh quanh chấm màu (để thấy được màu trắng) */
+  --shadow-pop: 0 14px 36px rgb(43 34 28 / 0.16), 0 2px 6px rgb(43 34 28 / 0.08);
+  --radius: 14px;
+  --font: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --serif: 'Playfair Display Variable', 'Playfair Display', Georgia, 'Times New Roman', serif;
+}
+
+/* Chế độ tối: tự bật theo cài đặt của điện thoại / máy tính */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #12100e;
+    --surface: #1c1916;
+    --studio: #26211d;
+    --studio-hover: #2e2824;
+    --ink: #f3ede4;
+    --ink-2: #b2a799;
+    --ink-3: #776c61;
+    --line: #2f2925;
+    --line-strong: #433b35;
+    --on-ink: #16120f;
+    --brand: #8f2734;
+    --accent: #e48a94;
+    --accent-soft: #3a1f23;
+    --accent-ink: #f2bcc2;
+    --butter: #d8bd68;
+    --hero-bg: #211a16;
+    --hero-ink: #f6efe4;
+    --hero-ink-2: #b8a894;
+    --hero-line: rgb(246 239 228 / 0.14);
+    --pat-ink: rgb(255 246 234 / 0.05);
+    --pat-ink-strong: rgb(255 246 234 / 0.09);
+    --danger: #ff7b70;
+    --on-danger: #2a0d0b;
+    --success: #74c98e;
+    --warning-bg: #2a2113;
+    --warning-line: #5e4a22;
+    --warning-ink: #f3d095;
+    --swatch-ring: rgb(255 255 255 / 0.2);
+    --shadow-pop: 0 14px 36px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.06);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Đang mở khung nổi thì trang phía sau không cuộn theo */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 var(--font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--pat-ink-strong);
+  font-size: 0.88em;
+  overflow-wrap: anywhere; /* chữ dài tự xuống dòng, không tràn màn hình điện thoại */
+}
+
+.error {
+  color: var(--danger);
+  font-size: 14px;
+}
+
+/* Ẩn khỏi mắt nhưng vẫn dùng được bằng bàn phím và trình đọc màn hình */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+}
+
+/* ===== Nút bấm ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px; /* đủ lớn để bấm bằng ngón tay */
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    transform 0.1s;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-sm {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+/* Nút chính: đen trên nền sáng, trắng trên nền tối */
+.btn-primary {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+/* Nút phụ: viền mảnh */
+.btn-secondary {
+  background: transparent;
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+.btn-google {
+  background: var(--surface);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+/* Nút chỉ có biểu tượng (đóng, …) */
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+/* Viền xanh khi dùng bàn phím (Tab) để di chuyển */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Chỉ đổi màu khi rê chuột (máy tính), tránh bị "dính" màu trên điện thoại */
+@media (hover: hover) {
+  .btn-primary:hover:not(:disabled) {
+    background: #3a322b;
+  }
+
+  .btn-secondary:hover:not(:disabled),
+  .btn-google:hover:not(:disabled),
+  .icon-btn:hover {
+    background: var(--studio);
+    color: var(--ink);
+  }
+
+  .btn-danger:hover {
+    background: #a8261f;
+  }
+}
+
+@media (hover: hover) and (prefers-color-scheme: dark) {
+  .btn-primary:hover:not(:disabled) {
+    background: #ddd4c7;
+  }
+
+  .btn-danger:hover {
+    background: #ff968d;
+  }
+}
+
+/* ===== Ô nhập liệu ===== */
+.field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field > label,
+.field > legend {
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.field > legend {
+  margin-bottom: 8px;
+}
+
+.optional {
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+/* Cỡ chữ 16px: iPhone không tự phóng to màn hình khi bấm vào ô nhập */
+.field input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 16px;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.field input::placeholder,
+.search input::placeholder {
+  color: var(--ink-3);
+}
+
+.field input:focus,
+.search input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* ===== Chấm màu ===== */
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--swatch-ring);
+}
+
+.swatch-lg {
+  width: 22px;
+  height: 22px;
+}
+
+.swatch-empty {
+  box-shadow: none;
+  border: 1.5px dashed var(--line-strong);
+}
+
+.swatch-rest {
+  background: var(--line-strong);
+}
+
+/* Người dùng chọn "giảm chuyển động" trong máy: tắt hiệu ứng */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

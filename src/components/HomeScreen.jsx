@@ -1,0 +1,219 @@
+import { useMemo, useState } from 'react'
+import { plain } from '../colors.js'
+import { insightOf, summarize } from '../insights.js'
+import { dbErrorMessage, deleteItem, getCategory, useItems } from '../items.js'
+import { useLooks } from '../looks.js'
+import { seasonOf } from '../outfit.js'
+import { useToast } from '../useToast.js'
+import AddItemSheet from './AddItemSheet.jsx'
+import ClosetArt from './ClosetArt.jsx'
+import ConfirmDialog from './ConfirmDialog.jsx'
+import { Footer, Marquee, SectionHead, TapeMeasure } from './Decor.jsx'
+import { Collections, SearchBox } from './FilterBar.jsx'
+import Hero from './Hero.jsx'
+import { AlertIcon, PlusIcon } from './Icons.jsx'
+import ItemGrid, { GridSkeleton } from './ItemGrid.jsx'
+import ItemSheet from './ItemSheet.jsx'
+import Lookbook from './Lookbook.jsx'
+import SwatchBook from './SwatchBook.jsx'
+import Toast from './Toast.jsx'
+import TopBar from './TopBar.jsx'
+
+// "Áo sơ-mi Trắng" -> ["ao", "so", "mi", "trang"]
+function words(text) {
+  return plain(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean)
+}
+
+// Màn hình chính sau khi đăng nhập
+function HomeScreen({ user }) {
+  const uid = user.uid
+  const { items, error } = useItems(uid)
+  const { looks, error: looksError } = useLooks(uid)
+  const [filter, setFilter] = useState('all') // loại đang lọc
+  const [search, setSearch] = useState('')
+  const [adding, setAdding] = useState(false) // đang mở khung "Thêm món đồ"
+  const [openId, setOpenId] = useState(null) // món đang xem chi tiết
+  const [toDelete, setToDelete] = useState(null) // món đang hỏi xóa
+  const [toast, showToast] = useToast()
+
+  const summary = useMemo(() => (items ? summarize(items) : null), [items])
+  const insight = summary ? insightOf(summary) : null
+  const season = seasonOf()
+
+  // Số thứ tự cố định của từng món: món thêm sớm nhất là No. 01
+  const numbers = useMemo(
+    () => new Map((items ?? []).map((item, i) => [item.id, items.length - i])),
+    [items],
+  )
+
+  // Món đang mở lấy thẳng từ danh sách, nên sửa xong khung chi tiết đổi theo ngay.
+  // Món bị xóa (kể cả từ thiết bị khác) thì khung tự đóng.
+  const openItem = items?.find((item) => item.id === openId) ?? null
+
+  // Loại đang lọc không còn món nào (ví dụ vừa xóa hết) thì quay về "Tất cả"
+  const activeFilter = summary?.byCategory[filter] ? filter : 'all'
+
+  const visible = useMemo(() => {
+    if (!items) return []
+    const query = words(search)
+    return items.filter((item) => {
+      if (activeFilter !== 'all' && item.category !== activeFilter) return false
+      // Tìm không cần dấu, theo đầu từ: "ao trang" ra "Áo sơ mi trắng"
+      // (nhưng không ra "Giày thể thao trắng")
+      const text = words(`${item.name} ${item.color} ${getCategory(item.category).label}`)
+      return query.every((q) => text.some((w) => w.startsWith(q)))
+    })
+  }, [items, activeFilter, search])
+
+  function confirmDelete() {
+    const item = toDelete
+    setToDelete(null)
+    showToast(`Đã xóa “${item.name}”`)
+    deleteItem(uid, item.id).catch((err) => {
+      console.error(err)
+      showToast(dbErrorMessage(err), 'error')
+    })
+  }
+
+  // Từ khung chi tiết bấm "Xóa": đóng khung chi tiết, mở hộp hỏi lại
+  function askDelete(item) {
+    setOpenId(null)
+    setToDelete(item)
+  }
+
+  function resetFilters() {
+    setFilter('all')
+    setSearch('')
+  }
+
+  const openAdd = () => setAdding(true)
+
+  // Chữ chạy trên cùng: mùa và vài con số của tủ đồ
+  const marquee = [
+    season.label,
+    summary ? `${summary.total} món trong tủ` : 'Tủ đồ của bạn',
+    summary?.colors.length ? `${summary.colors.length} màu sắc` : 'Bảng màu của riêng bạn',
+    'Gợi ý phối đồ mỗi ngày',
+    'Chỉ bạn xem được tủ đồ của mình',
+  ]
+
+  let content
+  if (error) {
+    content = (
+      <div className="notice" role="alert">
+        <AlertIcon />
+        <p>{dbErrorMessage(error)}</p>
+      </div>
+    )
+  } else if (items === null) {
+    content = <GridSkeleton />
+  } else if (items.length === 0) {
+    content = <EmptyCloset onAdd={openAdd} />
+  } else {
+    content = (
+      <>
+        <Collections
+          counts={summary.byCategory}
+          total={summary.total}
+          filter={activeFilter}
+          onFilter={setFilter}
+        />
+        {visible.length > 0 ? (
+          <ItemGrid items={visible} numbers={numbers} onOpen={(item) => setOpenId(item.id)} />
+        ) : (
+          <div className="no-results">
+            <p>
+              Không có món nào khớp “{search.trim()}”
+              {activeFilter !== 'all' && ` trong mục ${getCategory(activeFilter).label}`}.
+            </p>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={resetFilters}>
+              Xem tất cả
+            </button>
+          </div>
+        )}
+      </>
+    )
+  }
+
+  return (
+    <div className="home">
+      <Marquee texts={marquee} />
+      <TopBar user={user} onAdd={openAdd} />
+
+      <main>
+        <Hero
+          uid={uid}
+          items={items}
+          looks={looksError ? [] : looks}
+          summary={summary}
+          insight={insight}
+          failed={Boolean(error)}
+          onToast={showToast}
+        />
+        <TapeMeasure className="tape-divider" />
+
+        <div className="page">
+          <SwatchBook summary={summary} />
+          <Lookbook uid={uid} items={items} looks={looks} error={looksError} onToast={showToast} />
+
+          <section className="section" aria-labelledby="collection-title">
+            <SectionHead
+              title={<span id="collection-title">Bộ sưu tập</span>}
+              aside={items?.length ? `Đang xem ${visible.length} / ${items.length} món` : null}
+            >
+              {items?.length > 0 && <SearchBox value={search} onChange={setSearch} />}
+            </SectionHead>
+            {content}
+          </section>
+        </div>
+      </main>
+
+      <Footer
+        season={season.label}
+        lines={[
+          summary
+            ? `Thành phần: ${summary.total} món, ${summary.colors.length} màu`
+            : 'Thành phần: quần áo của bạn',
+          'Bảo quản: chỉ bạn xem được',
+        ]}
+      />
+
+      {items?.length > 0 && (
+        <button type="button" className="fab" onClick={openAdd}>
+          <PlusIcon />
+          Thêm món
+        </button>
+      )}
+
+      <AddItemSheet uid={uid} open={adding} onClose={() => setAdding(false)} />
+      <ItemSheet
+        key={openItem?.id ?? 'none'}
+        uid={uid}
+        item={openItem}
+        number={openItem && numbers.get(openItem.id)}
+        onClose={() => setOpenId(null)}
+        onDelete={askDelete}
+        onToast={showToast}
+      />
+      <ConfirmDialog item={toDelete} onCancel={() => setToDelete(null)} onConfirm={confirmDelete} />
+      <Toast toast={toast} />
+    </div>
+  )
+}
+
+// Tủ đồ chưa có gì: thanh treo trống và nút thêm món đầu tiên
+function EmptyCloset({ onAdd }) {
+  return (
+    <div className="empty pat pat-pinstripe">
+      <ClosetArt variant="empty" className="empty-art" />
+      <h3>Tủ đồ còn trống</h3>
+      <p>Thêm món đầu tiên, chỉ cần tên, loại và màu. Ví dụ: Áo sơ mi trắng.</p>
+      <button type="button" className="btn btn-primary" onClick={onAdd}>
+        <PlusIcon size={18} />
+        Thêm món đầu tiên
+      </button>
+    </div>
+  )
+}
+
+export default HomeScreen

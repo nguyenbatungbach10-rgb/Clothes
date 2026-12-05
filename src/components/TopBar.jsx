@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { logout } from '../auth.js'
 import { seasonOf } from '../outfit.js'
 import Brand from './Brand.jsx'
-import { HangerIcon, LogOutIcon, PlusIcon } from './Icons.jsx'
+import { CloudOffIcon, HangerIcon, LogOutIcon, PlusIcon } from './Icons.jsx'
 
 // Thanh trên cùng kiểu trang thời trang: tên app ở giữa,
 // bên trái là mùa (máy tính) hoặc logo (điện thoại), bên phải là nút "Thêm món" và tài khoản
-function TopBar({ user, onAdd }) {
+// offline = true: hiện dải báo đang mất mạng ngay dưới thanh
+function TopBar({ user, onAdd, offline = false }) {
   return (
     <header className="topbar">
       <div className="topbar-inner">
@@ -25,6 +26,12 @@ function TopBar({ user, onAdd }) {
           <AccountMenu user={user} />
         </div>
       </div>
+      {offline && (
+        <p className="offline-bar" role="status">
+          <CloudOffIcon size={16} />
+          Mất mạng: vẫn dùng được, có mạng sẽ tự lưu lên.
+        </p>
+      )}
     </header>
   )
 }

@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase/app'
 import { GoogleAuthProvider, getAuth } from 'firebase/auth'
-import { getFirestore } from 'firebase/firestore'
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from 'firebase/firestore'
 
 // Cấu hình Firebase, đọc từ file .env.local (xem mẫu trong .env.example).
 // Vite chỉ đưa vào web những biến có tên bắt đầu bằng VITE_.
@@ -37,5 +37,10 @@ export const googleProvider = new GoogleAuthProvider()
 // Luôn cho chọn tài khoản, tiện khi máy có nhiều tài khoản Google
 googleProvider.setCustomParameters({ prompt: 'select_account' })
 
-// Cơ sở dữ liệu (Cloud Firestore)
-export const db = app ? getFirestore(app) : null
+// Cơ sở dữ liệu (Cloud Firestore).
+// Giữ một bản sao tủ đồ ngay trên máy (IndexedDB của trình duyệt): mở web là thấy tủ đồ ngay,
+// mất mạng vẫn xem được; thêm, sửa lúc mất mạng thì khi có mạng lại sẽ tự gửi lên.
+// Mở nhiều tab cùng lúc vẫn dùng chung một bản sao.
+export const db = app
+  ? initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) })
+  : null

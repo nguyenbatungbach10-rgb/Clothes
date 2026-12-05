@@ -82,6 +82,7 @@ Mở địa chỉ Vercel trên điện thoại, rồi:
 - **Android (Chrome):** bấm **⋮** → **Thêm vào màn hình chính** hoặc **Cài đặt ứng dụng**.
 
 Web hiện như một app riêng: có biểu tượng móc treo đồ, mở lên không có thanh địa chỉ.
+Sau lần mở đầu tiên có mạng, web mở được cả khi mất mạng (xem mục Tính năng bên dưới).
 Nếu đăng nhập trong app vừa cài bị lỗi, cứ dùng web ngay trong Safari hoặc Chrome, mọi tính năng như nhau.
 
 ## Tính năng
@@ -103,6 +104,9 @@ Nếu đăng nhập trong app vừa cài bị lỗi, cứ dùng web ngay trong S
   mục Lookbook, mặc lại chỉ với một lần bấm.
 - **Nhật ký**: lịch 4 tuần, mỗi ngày là những chấm màu của các món đã mặc. Bấm vào một ngày để xem lại;
   quên ghi thì bấm "Ghi đồ đã mặc" để ghi bù, ghi nhầm thì "Sửa ngày này". Bên cạnh là 3 món mặc nhiều nhất.
+- **Mở nhanh, dùng được khi mất mạng**: web giữ một bản sao tủ đồ ngay trên máy, mở lên là thấy ngay.
+  Mất mạng vẫn xem, thêm, sửa, ghi "Mặc hôm nay" được (có dải báo màu vàng ở trên cùng);
+  có mạng lại thì tự gửi lên. Khi đăng xuất, bản sao trên máy được xóa.
 - **Tự phối đồ**: bấm "Tự phối" ở mục Lookbook (hoặc "Phối đồ với món này" trong khung chi tiết một món),
   chọn mỗi loại một món, xem cả bộ bày ra rồi lưu vào lookbook hoặc ghi là mặc hôm nay.
 
@@ -141,11 +145,12 @@ Màu sắc chính vẫn đến từ quần áo của bạn: mỗi món được 
 index.html       trang HTML gốc (tiêu đề tab, icon, màu thanh trình duyệt)
 .env.example     mẫu cấu hình Firebase (bản thật để trong .env.local)
 public/          file tĩnh, dùng nguyên như vậy: biểu tượng (favicon, icon-*.png),
-                 manifest.webmanifest (tên và biểu tượng khi cài lên điện thoại)
+                 manifest.webmanifest (tên và biểu tượng khi cài lên điện thoại),
+                 sw.js (service worker: giữ lại trang để mở được khi mất mạng)
 vercel.json      cấu hình Vercel (cho trình duyệt giữ lại file đã tải, lần sau mở nhanh hơn)
 firestore.rules  quy tắc bảo mật Firestore (dán vào Firebase Console)
 src/main.jsx     điểm khởi động của React
-src/firebase.js  kết nối Firebase
+src/firebase.js  kết nối Firebase (kèm bản sao dữ liệu trên máy để dùng khi mất mạng)
 src/auth.js      đăng nhập, đăng xuất, biết ai đang đăng nhập
 src/items.js     thêm, sửa, xóa, lấy danh sách quần áo; danh sách loại đồ
 src/colors.js    đọc chữ màu ("xanh navy") thành màu thật để vẽ
@@ -156,11 +161,12 @@ src/wear.js      ghi lại ngày mặc từng món (Mặc hôm nay)
 src/looks.js     lưu, xóa, lấy danh sách bộ phối trong lookbook
 src/weather.js   thời tiết hôm nay (Open-Meteo), danh sách thành phố, lời nhắc mang ô, mặc ấm
 src/useToast.js  thông báo ngắn ở cuối màn hình
+src/useOnline.js biết đang có mạng hay mất mạng
 src/App.jsx      chọn màn hình: cảnh báo cấu hình / đăng nhập / màn hình chính
 src/components/
   LoginScreen      màn hình đăng nhập (có hình minh họa thanh treo đồ)
   HomeScreen       màn hình chính, ghép các phần bên dưới
-  TopBar           thanh trên cùng, menu tài khoản
+  TopBar           thanh trên cùng, menu tài khoản, dải báo mất mạng
   Hero             phần đầu trang: tiêu đề, số liệu, ghi chú phối đồ
   OutfitCard       thẻ "Gợi ý hôm nay": thời tiết, đổi bộ, lưu vào lookbook, mặc bộ này
   PlaceSheet       khung chọn nơi xem thời tiết

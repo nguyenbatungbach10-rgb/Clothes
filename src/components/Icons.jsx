@@ -209,6 +209,16 @@ export function WeatherIcon({ kind, ...props }) {
   )
 }
 
+// Đám mây bị gạch: mất mạng
+export function CloudOffIcon(props) {
+  return (
+    <Icon {...props}>
+      <path d="M7.5 18.5h9.8a3.7 3.7 0 0 0 1.6-7 5.5 5.5 0 0 0-9.4-3.4M6.6 9.8a5.4 5.4 0 0 0-.3 2.5 3.1 3.1 0 0 0 1.2 6.2" />
+      <path d="M3.5 3.5l17 17" />
+    </Icon>
+  )
+}
+
 // Ghim vị trí trên bản đồ
 export function PinIcon(props) {
   return (

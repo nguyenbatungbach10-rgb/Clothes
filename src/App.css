@@ -370,6 +370,27 @@
   border-bottom: 1px solid var(--line);
 }
 
+/* Dải báo mất mạng, nằm ngay dưới thanh trên cùng */
+.offline-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 7px 16px;
+  border-top: 1px solid var(--warning-line);
+  background: var(--warning-bg);
+  color: var(--warning-ink);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.offline-bar svg {
+  flex-shrink: 0;
+}
+
 .topbar-inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);

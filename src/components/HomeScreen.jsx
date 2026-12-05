@@ -4,6 +4,7 @@ import { insightOf, summarize } from '../insights.js'
 import { dbErrorMessage, deleteItem, getCategory, useItems } from '../items.js'
 import { useLooks } from '../looks.js'
 import { seasonOf } from '../outfit.js'
+import { useOnline } from '../useOnline.js'
 import { useToast } from '../useToast.js'
 import AddItemSheet from './AddItemSheet.jsx'
 import ClosetArt from './ClosetArt.jsx'
@@ -40,6 +41,7 @@ function HomeScreen({ user }) {
   const [builder, setBuilder] = useState(null) // khung "Tự phối đồ": null = đóng, { key, ids } = đang mở
   const [logging, setLogging] = useState(null) // khung sửa nhật ký: null = đóng, { key, day } = đang mở
   const [toast, showToast] = useToast()
+  const online = useOnline()
 
   const summary = useMemo(() => (items ? summarize(items) : null), [items])
   const insight = summary ? insightOf(summary) : null
@@ -154,7 +156,7 @@ function HomeScreen({ user }) {
   return (
     <div className="home">
       <Marquee texts={marquee} />
-      <TopBar user={user} onAdd={openAdd} />
+      <TopBar user={user} onAdd={openAdd} offline={!online} />
 
       <main>
         <Hero

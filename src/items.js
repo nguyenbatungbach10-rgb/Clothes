@@ -8,6 +8,7 @@ import {
   orderBy,
   query,
   serverTimestamp,
+  updateDoc,
 } from 'firebase/firestore'
 import { db } from './firebase.js'
 
@@ -35,7 +36,7 @@ function itemsOf(uid) {
   return collection(db, 'users', uid, 'items')
 }
 
-// Danh sách quần áo (mới thêm lên đầu), tự cập nhật mỗi khi thêm / xóa
+// Danh sách quần áo (mới thêm lên đầu), tự cập nhật mỗi khi thêm / sửa / xóa
 export function useItems(uid) {
   const [items, setItems] = useState(null) // null = đang tải
   const [error, setError] = useState(null)
@@ -66,6 +67,11 @@ export function addItem(uid, { name, category, color }) {
     color,
     createdAt: serverTimestamp(), // giờ của máy chủ, không phụ thuộc giờ điện thoại
   })
+}
+
+// Sửa tên, loại, màu của một món. Ngày thêm vào tủ (createdAt) giữ nguyên.
+export function updateItem(uid, itemId, { name, category, color }) {
+  return updateDoc(doc(itemsOf(uid), itemId), { name, category, color })
 }
 
 export function deleteItem(uid, itemId) {

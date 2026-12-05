@@ -17,15 +17,23 @@ service cloud.firestore {
         && item.keys().hasOnly(['name', 'category', 'color', 'createdAt'])
         && item.name is string && item.name.size() >= 1 && item.name.size() <= 80
         && item.category in ['top', 'bottom', 'dress', 'outer', 'shoes', 'accessory', 'other']
-        && item.color is string && item.color.size() <= 30
-        && item.createdAt == request.time;
+        && item.color is string && item.color.size() <= 30;
     }
 
     // Quần áo của mỗi người: users/{mã người dùng}/items/{mã món đồ}
-    // Chỉ chủ tủ đồ mới xem, thêm, xóa được.
+    // Chỉ chủ tủ đồ mới xem, thêm, sửa, xóa được.
     match /users/{userId}/items/{itemId} {
       allow read, delete: if isOwner(userId);
-      allow create: if isOwner(userId) && isValidItem(request.resource.data);
+
+      // Thêm mới: ngày thêm phải là giờ của máy chủ
+      allow create: if isOwner(userId)
+        && isValidItem(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+
+      // Sửa: chỉ đổi tên, loại, màu; ngày thêm vào tủ giữ nguyên
+      allow update: if isOwner(userId)
+        && isValidItem(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
     }
   }
 }

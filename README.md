@@ -43,7 +43,17 @@ Mỗi khi file `firestore.rules` thay đổi, nhớ dán lại và bấm **Publi
 
 Dữ liệu được lưu ở `users/{mã người dùng}/items/{mã món đồ}`, mỗi món gồm:
 `name` (tên), `category` (loại), `color` (màu), `createdAt` (lúc thêm, giờ máy chủ).
-Quy tắc bảo mật chỉ cho chủ tủ đồ xem, thêm, xóa đồ của mình và chặn dữ liệu sai.
+Quy tắc bảo mật chỉ cho chủ tủ đồ xem, thêm, sửa, xóa đồ của mình và chặn dữ liệu sai
+(khi sửa chỉ được đổi tên, loại, màu; ngày thêm vào tủ giữ nguyên).
+
+## Tính năng
+
+- Đăng nhập bằng Google, mỗi người một tủ đồ riêng.
+- Thêm món đồ: tên, loại, màu (gõ chữ, có xem trước hình vẽ).
+- Bấm vào một món để xem chi tiết (màu, loại, ngày thêm vào tủ), **sửa** hoặc **xóa**.
+- Lọc theo loại, tìm theo tên hoặc màu (không cần gõ dấu).
+- Bảng màu của tủ đồ, câu nhận xét giúp phối đồ.
+- Gợi ý một bộ phối đồ mỗi ngày từ chính tủ của bạn.
 
 ## Các lệnh
 
@@ -84,7 +94,7 @@ firestore.rules  quy tắc bảo mật Firestore (dán vào Firebase Console)
 src/main.jsx     điểm khởi động của React
 src/firebase.js  kết nối Firebase
 src/auth.js      đăng nhập, đăng xuất, biết ai đang đăng nhập
-src/items.js     thêm, xóa, lấy danh sách quần áo; danh sách loại đồ
+src/items.js     thêm, sửa, xóa, lấy danh sách quần áo; danh sách loại đồ
 src/colors.js    đọc chữ màu ("xanh navy") thành màu thật để vẽ
 src/insights.js  đếm theo loại, gom theo màu, câu nhận xét tủ đồ
 src/outfit.js    gợi ý bộ phối đồ mỗi ngày, mùa và ngày tháng tiếng Việt
@@ -98,8 +108,10 @@ src/components/
   OutfitCard       thẻ "Gợi ý hôm nay" (bộ phối đồ vẽ kiểu flat-lay)
   SwatchBook       bảng màu kiểu cuốn mẫu vải
   FilterBar        bộ sưu tập theo loại (nút lọc), ô tìm kiếm
-  ItemGrid         lưới thẻ món đồ
-  AddItemSheet     khung "Thêm món đồ" (có xem trước)
+  ItemGrid         lưới thẻ món đồ (bấm vào thẻ để xem chi tiết)
+  ItemSheet        khung chi tiết một món: xem, sửa, xóa
+  AddItemSheet     khung "Thêm món đồ"
+  ItemFields       các ô tên, loại, màu và hình xem trước (dùng chung khi thêm và sửa)
   ConfirmDialog    hỏi lại trước khi xóa
   Sheet, Toast     khung nổi và thông báo dùng chung
   Garment          hình vẽ từng loại đồ và biểu tượng

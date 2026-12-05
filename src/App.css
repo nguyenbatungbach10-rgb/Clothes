@@ -1055,24 +1055,20 @@
   color: var(--ink-2);
 }
 
-.tile-delete {
+/* Nút trong suốt phủ cả thẻ (bấm để xem chi tiết) */
+.tile-hit {
   position: absolute;
-  top: 6px;
-  right: 6px;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
+  inset: 0;
+  z-index: 1;
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: var(--surface);
-  background: color-mix(in srgb, var(--surface) 80%, transparent);
-  color: var(--ink-2);
+  border-radius: 6px;
+  background: transparent;
   cursor: pointer;
-  transition:
-    opacity 0.15s,
-    color 0.15s;
+}
+
+.tile-hit:focus-visible {
+  outline-offset: 4px;
 }
 
 .tile-body {
@@ -1117,7 +1113,7 @@
   }
 }
 
-/* Máy tính: rê chuột vào thẻ thì món đồ nhấc nhẹ lên, nút xóa mới hiện */
+/* Máy tính: rê chuột vào thẻ thì món đồ nhấc nhẹ lên */
 @media (hover: hover) {
   .tile:hover .tile-art {
     background-color: var(--studio-hover);
@@ -1127,16 +1123,13 @@
     transform: translateY(-4px) scale(1.04) rotate(-1.5deg);
   }
 
-  .tile-delete {
-    opacity: 0;
+  .tile:hover .tile-name {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
   }
 
-  .tile:hover .tile-delete,
-  .tile-delete:focus-visible {
-    opacity: 1;
-  }
-
-  .tile-delete:hover {
+  .detail-delete:hover:not(:disabled) {
     color: var(--danger);
   }
 
@@ -1636,6 +1629,98 @@ dialog.sheet[open]::backdrop {
   .preset:hover {
     transform: scale(1.08);
   }
+}
+
+/* Chi tiết một món đồ */
+.detail-art {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  height: min(36dvh, 300px);
+  background-color: var(--studio);
+}
+
+.detail-garment {
+  width: 62%;
+  height: 76%;
+}
+
+.detail-no {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  font-family: var(--serif);
+  font-size: 15px;
+  font-style: italic;
+  color: var(--ink-2);
+}
+
+.detail-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  border-radius: 50%;
+  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
+}
+
+.detail-body {
+  gap: 18px;
+  padding-top: 20px;
+}
+
+.detail-name {
+  margin-top: 6px;
+  font-family: var(--serif);
+  font-size: clamp(28px, 7.5vw, 36px);
+  font-weight: 500;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.detail-facts {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.detail-facts > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--line-strong);
+}
+
+.detail-facts dt {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.detail-facts dd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.detail-muted {
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+.detail-delete {
+  color: var(--ink-2);
 }
 
 /* Hỏi lại trước khi xóa */

@@ -12,6 +12,7 @@ import { Collections, SearchBox } from './FilterBar.jsx'
 import Hero from './Hero.jsx'
 import { AlertIcon, PlusIcon } from './Icons.jsx'
 import ItemGrid, { GridSkeleton } from './ItemGrid.jsx'
+import ItemSheet from './ItemSheet.jsx'
 import SwatchBook from './SwatchBook.jsx'
 import Toast from './Toast.jsx'
 import TopBar from './TopBar.jsx'
@@ -28,6 +29,7 @@ function HomeScreen({ user }) {
   const [filter, setFilter] = useState('all') // loại đang lọc
   const [search, setSearch] = useState('')
   const [adding, setAdding] = useState(false) // đang mở khung "Thêm món đồ"
+  const [openId, setOpenId] = useState(null) // món đang xem chi tiết
   const [toDelete, setToDelete] = useState(null) // món đang hỏi xóa
   const [toast, showToast] = useToast()
 
@@ -40,6 +42,10 @@ function HomeScreen({ user }) {
     () => new Map((items ?? []).map((item, i) => [item.id, items.length - i])),
     [items],
   )
+
+  // Món đang mở lấy thẳng từ danh sách, nên sửa xong khung chi tiết đổi theo ngay.
+  // Món bị xóa (kể cả từ thiết bị khác) thì khung tự đóng.
+  const openItem = items?.find((item) => item.id === openId) ?? null
 
   // Loại đang lọc không còn món nào (ví dụ vừa xóa hết) thì quay về "Tất cả"
   const activeFilter = summary?.byCategory[filter] ? filter : 'all'
@@ -64,6 +70,12 @@ function HomeScreen({ user }) {
       console.error(err)
       showToast(dbErrorMessage(err), 'error')
     })
+  }
+
+  // Từ khung chi tiết bấm "Xóa": đóng khung chi tiết, mở hộp hỏi lại
+  function askDelete(item) {
+    setOpenId(null)
+    setToDelete(item)
   }
 
   function resetFilters() {
@@ -104,7 +116,7 @@ function HomeScreen({ user }) {
           onFilter={setFilter}
         />
         {visible.length > 0 ? (
-          <ItemGrid items={visible} numbers={numbers} onDelete={setToDelete} />
+          <ItemGrid items={visible} numbers={numbers} onOpen={(item) => setOpenId(item.id)} />
         ) : (
           <div className="no-results">
             <p>
@@ -162,6 +174,15 @@ function HomeScreen({ user }) {
       )}
 
       <AddItemSheet uid={uid} open={adding} onClose={() => setAdding(false)} />
+      <ItemSheet
+        key={openItem?.id ?? 'none'}
+        uid={uid}
+        item={openItem}
+        number={openItem && numbers.get(openItem.id)}
+        onClose={() => setOpenId(null)}
+        onDelete={askDelete}
+        onToast={showToast}
+      />
       <ConfirmDialog item={toDelete} onCancel={() => setToDelete(null)} onConfirm={confirmDelete} />
       <Toast toast={toast} />
     </div>

@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import { FORMULAS, matchFormula, pinterestUrl } from '../formulas.js'
+import { wishKey } from '../wishlist.js'
 import { SectionHead } from './Decor.jsx'
 import FlatLay from './FlatLay.jsx'
-import { CheckIcon, ExternalIcon, SparkIcon } from './Icons.jsx'
+import { CheckIcon, ExternalIcon, PlusIcon, SparkIcon } from './Icons.jsx'
 
 const FILTERS = [
   { id: 'all', label: 'Tất cả' },
@@ -12,8 +13,10 @@ const FILTERS = [
 
 // Mục "Cảm hứng": các công thức phối đồ để bắt chước, tự khớp với tủ đồ của bạn.
 // children: phần hiện ở cuối mục (bảng ảnh mẫu của bạn).
-function Inspiration({ items, onTry, children }) {
+// wishlist: danh sách cần mua (null = đang tải), onWish(món, lý do): thêm món còn thiếu vào danh sách đó.
+function Inspiration({ items, wishlist, onTry, onWish, children }) {
   const [filter, setFilter] = useState('all')
+  const wished = useMemo(() => (wishlist ? new Set(wishlist.map(wishKey)) : null), [wishlist])
 
   // Công thức đủ đồ lên trước, rồi tới công thức thiếu ít món
   const results = useMemo(
@@ -63,7 +66,7 @@ function Inspiration({ items, onTry, children }) {
       ) : (
         <ul className="formulas">
           {shown.map((result) => (
-            <FormulaCard key={result.formula.id} result={result} onTry={onTry} />
+            <FormulaCard key={result.formula.id} result={result} wished={wished} onTry={onTry} onWish={onWish} />
           ))}
         </ul>
       )}
@@ -72,8 +75,10 @@ function Inspiration({ items, onTry, children }) {
   )
 }
 
-function FormulaCard({ result, onTry }) {
+function FormulaCard({ result, wished, onTry, onWish }) {
   const { formula, pieces, missing, complete } = result
+  // Món còn thiếu mà chưa có trong danh sách cần mua
+  const toWish = wished ? missing.map((slot) => slot.want).filter((want) => !wished.has(wishKey(want))) : []
   // Món còn thiếu vẽ nét đứt đúng chỗ của nó
   const ghosts = missing.map((slot) => ({ role: slot.want.category, ghost: true }))
   const ids = pieces.map((p) => p.item.id)
@@ -102,7 +107,20 @@ function FormulaCard({ result, onTry }) {
         {complete ? (
           <p className="formula-have">Từ tủ của bạn: {pieces.map((p) => p.item.name).join(' · ')}</p>
         ) : (
-          <p className="formula-missing">Còn thiếu: {missing.map((slot) => slot.want.name).join(', ')}</p>
+          <div className="formula-missing">
+            <p>Còn thiếu: {missing.map((slot) => slot.want.name).join(', ')}</p>
+            {wished && (
+              <button
+                type="button"
+                className="formula-wish"
+                disabled={toWish.length === 0}
+                onClick={() => onWish(toWish, `Cho kiểu ${formula.name}`)}
+              >
+                {toWish.length > 0 ? <PlusIcon size={16} /> : <CheckIcon size={16} />}
+                {toWish.length > 0 ? 'Thêm vào cần mua' : 'Đã có trong danh sách cần mua'}
+              </button>
+            )}
+          </div>
         )}
       </div>
 

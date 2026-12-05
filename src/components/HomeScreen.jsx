@@ -7,6 +7,7 @@ import { useLooks } from '../looks.js'
 import { seasonOf } from '../outfit.js'
 import { useOnline } from '../useOnline.js'
 import { useToast } from '../useToast.js'
+import { addWishes, useWishlist } from '../wishlist.js'
 import AddItemSheet from './AddItemSheet.jsx'
 import ClosetArt from './ClosetArt.jsx'
 import ConfirmDialog from './ConfirmDialog.jsx'
@@ -26,6 +27,7 @@ import OutfitBuilder from './OutfitBuilder.jsx'
 import SwatchBook from './SwatchBook.jsx'
 import Toast from './Toast.jsx'
 import TopBar from './TopBar.jsx'
+import Wishlist from './Wishlist.jsx'
 
 // "Áo sơ-mi Trắng" -> ["ao", "so", "mi", "trang"]
 function words(text) {
@@ -38,6 +40,7 @@ function HomeScreen({ user }) {
   const { items, error } = useItems(uid)
   const { looks, error: looksError } = useLooks(uid)
   const { inspirations, error: inspirationsError } = useInspirations(uid)
+  const { wishlist, error: wishlistError } = useWishlist(uid)
   const [filter, setFilter] = useState('all') // loại đang lọc
   const [search, setSearch] = useState('')
   const [adding, setAdding] = useState(false) // đang mở khung "Thêm món đồ"
@@ -147,6 +150,17 @@ function HomeScreen({ user }) {
     })
   }
 
+  // Thẻ công thức bấm "Thêm vào cần mua": thêm các món còn thiếu vào danh sách cần mua
+  function addToWishlist(wants, reason) {
+    showToast(
+      wants.length === 1 ? `Đã thêm “${wants[0].name}” vào danh sách cần mua` : `Đã thêm ${wants.length} món vào danh sách cần mua`,
+    )
+    addWishes(uid, wants, reason).catch((err) => {
+      console.error(err)
+      showToast(dbErrorMessage(err), 'error')
+    })
+  }
+
   function resetFilters() {
     setFilter('all')
     setSearch('')
@@ -228,7 +242,12 @@ function HomeScreen({ user }) {
             onBuild={() => openBuilder()}
             onToast={showToast}
           />
-          <Inspiration items={items} onTry={(ids) => openBuilder(ids)}>
+          <Inspiration
+            items={items}
+            wishlist={wishlistError ? [] : wishlist}
+            onTry={(ids) => openBuilder(ids)}
+            onWish={addToWishlist}
+          >
             <Moodboard
               inspirations={inspirations}
               error={inspirationsError}
@@ -236,6 +255,7 @@ function HomeScreen({ user }) {
               onOpen={setInspirationId}
             />
           </Inspiration>
+          <Wishlist uid={uid} items={items} wishlist={wishlist} error={wishlistError} onToast={showToast} />
           <Diary items={items} onEditDay={(day) => setLogging({ key: `daylog-${Date.now()}`, day })} />
 
           <section className="section" aria-labelledby="collection-title">

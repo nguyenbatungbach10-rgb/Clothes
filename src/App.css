@@ -1506,6 +1506,30 @@
   line-height: 1.45;
 }
 
+/* Nút "Thêm vào cần mua" dưới dòng "Còn thiếu" */
+.formula-wish {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  margin-top: 8px;
+  padding: 0 12px;
+  border: 1px dashed currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.formula-wish:disabled {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+  color: var(--success);
+  cursor: default;
+}
+
 .formula-have {
   color: var(--success);
 }
@@ -1822,6 +1846,170 @@
   font-size: 15px;
   font-style: italic;
   line-height: 1.5;
+}
+
+/* ===== Cần mua: danh sách như tờ hóa đơn, mép dưới răng cưa ===== */
+.wish-toggle {
+  flex-shrink: 0;
+}
+
+.wish-form {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 18px;
+  padding: 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+}
+
+.wish-form select {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 16px;
+}
+
+.wish-form select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.wish-error {
+  margin: -4px 0 0;
+}
+
+.receipt {
+  position: relative;
+  max-width: 620px;
+  margin-bottom: 12px;
+  padding: 16px 16px 20px;
+  border-radius: 4px 4px 0 0;
+  background: var(--surface);
+  filter: drop-shadow(0 0 0.5px var(--line-strong)) drop-shadow(0 8px 14px rgb(43 34 28 / 0.08));
+}
+
+.receipt::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 8px;
+  background:
+    linear-gradient(135deg, var(--surface) 50%, transparent 50%) 0 0 / 16px 16px repeat-x,
+    linear-gradient(225deg, var(--surface) 50%, transparent 50%) 0 0 / 16px 16px repeat-x;
+}
+
+.receipt-head,
+.receipt-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.receipt-head {
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--ink);
+  color: var(--ink-2);
+}
+
+.receipt-foot {
+  padding-top: 12px;
+  border-top: 2px solid var(--ink);
+  font-weight: 700;
+}
+
+.wish-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wish-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+}
+
+.wish-row + .wish-row {
+  border-top: 1px dashed var(--line-strong);
+}
+
+.wish-art {
+  width: 48px;
+  height: 48px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--studio);
+}
+
+.wish-name {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.wish-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 4px;
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
+.wish-reason {
+  margin-top: 2px;
+  color: var(--accent);
+  font-size: 12.5px;
+}
+
+.wish-shop {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+
+.wish-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.wish-buy {
+  min-height: 40px;
+  padding: 0 12px;
+}
+
+@media (min-width: 768px) {
+  .wish-form {
+    grid-template-columns: 2fr 1fr 1fr auto;
+    align-items: end;
+  }
+
+  .wish-error {
+    grid-column: 1 / -1;
+  }
 }
 
 /* Khung sửa nhật ký: không có ảnh bộ đồ ở trên nên trả lại khoảng trống phía trên */
@@ -2430,6 +2618,19 @@
 
   .mood-add:hover {
     border-color: var(--accent);
+  }
+
+  .formula-wish:not(:disabled):hover {
+    border-style: solid;
+  }
+
+  .wish-shop:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .wish-remove:hover {
+    background: var(--studio);
+    color: var(--ink);
   }
 
   .style-with:hover {

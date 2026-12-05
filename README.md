@@ -182,6 +182,7 @@ src/formulas.js  các công thức phối đồ (mục Cảm hứng) và cách t
 src/weather.js   thời tiết hôm nay (Open-Meteo), danh sách thành phố, lời nhắc mang ô, mặc ấm
 src/useToast.js  thông báo ngắn ở cuối màn hình
 src/useOnline.js biết đang có mạng hay mất mạng
+src/useToday.js  ngày hôm nay, tự đổi khi sang ngày mới (web để mở qua đêm vẫn đúng ngày)
 src/App.jsx      chọn màn hình: cảnh báo cấu hình / đăng nhập / màn hình chính
 src/components/
   LoginScreen      màn hình đăng nhập (có hình minh họa thanh treo đồ)

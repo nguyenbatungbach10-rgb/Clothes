@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth'
-import { clearIndexedDbPersistence, terminate } from 'firebase/firestore'
+import { clearIndexedDbPersistence, terminate, waitForPendingWrites } from 'firebase/firestore'
 import { auth, db, googleProvider } from './firebase.js'
 
 // Cho biết ai đang đăng nhập:
@@ -19,9 +19,28 @@ export function loginWithGoogle() {
   return signInWithPopup(auth, googleProvider)
 }
 
+// Còn thay đổi chưa gửi lên máy chủ không (ví dụ thêm món lúc mất mạng)? Chờ tối đa vài giây.
+async function hasUnsavedChanges() {
+  const timeout = new Promise((resolve) => setTimeout(() => resolve(true), 2500))
+  const saved = waitForPendingWrites(db).then(
+    () => false,
+    () => false,
+  )
+  return Promise.race([saved, timeout])
+}
+
 // Đăng xuất, xóa luôn bản sao tủ đồ đang giữ trên máy (người khác dùng máy này sẽ không xem được),
 // rồi tải lại trang
 export async function logout() {
+  // Mất mạng mà còn thay đổi chưa gửi lên: xóa bản sao trên máy là mất luôn, nên hỏi lại trước
+  if (
+    (await hasUnsavedChanges()) &&
+    !window.confirm(
+      'Còn thay đổi chưa kịp lưu lên mạng (có thể do đang mất mạng). Đăng xuất bây giờ sẽ mất những thay đổi đó.\n\nVẫn đăng xuất?',
+    )
+  ) {
+    return
+  }
   await signOut(auth)
   try {
     await terminate(db)

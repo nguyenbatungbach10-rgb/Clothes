@@ -7,6 +7,7 @@ import { useLooks } from '../looks.js'
 import { seasonOf } from '../outfit.js'
 import { useOnline } from '../useOnline.js'
 import { useToast } from '../useToast.js'
+import { useToday } from '../useToday.js'
 import { addWishes, useWishlist } from '../wishlist.js'
 import AddItemSheet from './AddItemSheet.jsx'
 import ClosetArt from './ClosetArt.jsx'
@@ -51,6 +52,8 @@ function HomeScreen({ user }) {
   const [logging, setLogging] = useState(null) // khung sửa nhật ký: null = đóng, { key, day } = đang mở
   const [toast, showToast] = useToast()
   const online = useOnline()
+  // Sang ngày mới (web để mở qua đêm) thì vẽ lại cả màn hình, để mọi chữ "hôm nay" đúng ngày
+  useToday()
 
   const summary = useMemo(() => (items ? summarize(items) : null), [items])
   const insight = summary ? insightOf(summary) : null
@@ -249,6 +252,7 @@ function HomeScreen({ user }) {
             onWish={addToWishlist}
           >
             <Moodboard
+              items={items}
               inspirations={inspirations}
               error={inspirationsError}
               onAdd={addPhoto}

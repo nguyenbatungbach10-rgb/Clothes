@@ -3,7 +3,8 @@ import { swatchBackground } from '../colors.js'
 import { dbErrorMessage, getCategory, setWorn } from '../items.js'
 import { deleteLook, lookKey, saveLook } from '../looks.js'
 import { formatDay, suggestOutfit } from '../outfit.js'
-import { dayKey, wornOn } from '../wear.js'
+import { useToday } from '../useToday.js'
+import { parseDayKey, wornOn } from '../wear.js'
 import { describeWeather, isRainy, useWeather, weatherTip } from '../weather.js'
 import ClosetArt from './ClosetArt.jsx'
 import FlatLay from './FlatLay.jsx'
@@ -12,9 +13,12 @@ import PlaceSheet from './PlaceSheet.jsx'
 
 // Khung "Gợi ý hôm nay": một bộ đồ phối từ chính tủ của bạn, bấm để đổi bộ khác
 function OutfitCard({ uid, items, looks, onToast }) {
-  const [today] = useState(() => new Date())
-  const [attempt, setAttempt] = useState(0)
-  const { place, weather, status: weatherStatus, choosePlace } = useWeather()
+  const todayKey = useToday() // sang ngày mới thì tự đổi sang bộ gợi ý của ngày mới
+  const today = useMemo(() => parseDayKey(todayKey), [todayKey])
+  // Số lần bấm "Đổi bộ khác", tính riêng cho từng ngày
+  const [shuffled, setShuffled] = useState({ day: todayKey, attempt: 0 })
+  const attempt = shuffled.day === todayKey ? shuffled.attempt : 0
+  const { place, weather, status: weatherStatus, choosePlace } = useWeather(todayKey)
   const [placeOpen, setPlaceOpen] = useState(false)
   const outfit = useMemo(
     () => (items ? suggestOutfit(items, { date: today, attempt, weather }) : null),
@@ -24,13 +28,15 @@ function OutfitCard({ uid, items, looks, onToast }) {
 
   // Đổi sang bộ khác (bỏ qua nếu ra lại đúng bộ đang xem)
   function shuffle() {
-    let next = attempt + 1
-    for (let k = 0; k < 8; k++) {
+    for (let next = attempt + 1; next <= attempt + 12; next++) {
       const candidate = suggestOutfit(items, { date: today, attempt: next, weather })
-      if (!candidate || candidate.key !== outfit?.key) break
-      next++
+      if (candidate && candidate.key !== outfit?.key) {
+        setShuffled({ day: todayKey, attempt: next })
+        return
+      }
     }
-    setAttempt(next)
+    // Tủ còn ít đồ, chỉ ghép được đúng bộ này
+    onToast('Chưa ghép được bộ nào khác. Thêm vài món nữa để có nhiều cách phối hơn.')
   }
 
   // Bộ đang xem đã có trong lookbook chưa
@@ -50,7 +56,6 @@ function OutfitCard({ uid, items, looks, onToast }) {
   }
 
   // Đã bấm "Mặc bộ này" hôm nay chưa (tất cả các món trong bộ đều đã ghi là mặc hôm nay)
-  const todayKey = dayKey(today)
   const wornAll = Boolean(outfit?.pieces.every((p) => wornOn(p.item, todayKey)))
 
   // Bấm lần nữa thì bỏ đánh dấu

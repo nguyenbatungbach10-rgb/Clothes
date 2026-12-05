@@ -1633,13 +1633,19 @@
   font-weight: 600;
 }
 
-/* Ảnh xếp so le như bảng ghim ảnh (giống Pinterest) */
+/* Ảnh xếp so le như bảng ghim ảnh (giống Pinterest): điện thoại 2 cột, máy tính nhiều cột hơn */
 .mood-grid {
   margin: 0;
   padding: 0;
   list-style: none;
-  column-width: 150px;
+  columns: 2;
   column-gap: 12px;
+}
+
+@media (min-width: 600px) {
+  .mood-grid {
+    columns: 170px;
+  }
 }
 
 .mood-grid > li {
@@ -1935,9 +1941,9 @@
 
 .wish-row {
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px 12px;
   padding: 12px 0;
 }
 
@@ -1992,13 +1998,27 @@
 
 .wish-actions {
   display: flex;
+  grid-column: 2;
   align-items: center;
+  justify-content: space-between;
   gap: 2px;
 }
 
 .wish-buy {
   min-height: 40px;
   padding: 0 12px;
+}
+
+/* Màn hình rộng: nút "Đã mua" nằm cùng hàng với tên món */
+@media (min-width: 560px) {
+  .wish-row {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .wish-actions {
+    grid-column: auto;
+  }
 }
 
 @media (min-width: 768px) {

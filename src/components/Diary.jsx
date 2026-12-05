@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { parseColor, swatchBackground } from '../colors.js'
 import { getCategory } from '../items.js'
 import { formatDay } from '../outfit.js'
-import { calendarDays, dayKey, parseDayKey, wornDaysOf } from '../wear.js'
+import { useToday } from '../useToday.js'
+import { calendarDays, parseDayKey, wornDaysOf } from '../wear.js'
 import { SectionHead } from './Decor.jsx'
 import { EditIcon, HangerIcon } from './Icons.jsx'
 
@@ -11,9 +12,10 @@ const WEEKDAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
 // Nhật ký mặc đồ: lịch 4 tuần, mỗi ngày là những chấm màu của các món đã mặc.
 // Bấm vào một ngày để xem lại, hoặc ghi bù những món quên ghi.
 function Diary({ items, onEditDay }) {
-  const today = dayKey()
-  const [selected, setSelected] = useState(today)
-  const days = useMemo(() => calendarDays(), [])
+  const today = useToday() // sang ngày mới (web mở qua đêm) thì lịch tự đổi theo
+  const [picked, setPicked] = useState(null) // null = đang xem hôm nay
+  const selected = picked ?? today
+  const days = useMemo(() => calendarDays(parseDayKey(today)), [today])
 
   // Ngày -> các món đã mặc ngày đó
   const byDay = useMemo(() => {
@@ -66,7 +68,7 @@ function Diary({ items, onEditDay }) {
                 aria-current={day === today ? 'date' : undefined}
                 aria-label={`${formatDay(date)}: ${list.length ? `${list.length} món` : 'chưa ghi'}`}
                 disabled={future}
-                onClick={() => setSelected(day)}
+                onClick={() => setPicked(day === today ? null : day)}
               >
                 <span className="diary-num">
                   {date.getDate() === 1 ? `1/${date.getMonth() + 1}` : date.getDate()}

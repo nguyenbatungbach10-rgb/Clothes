@@ -8,8 +8,9 @@ import { ImagePlusIcon, SparkIcon } from './Icons.jsx'
 const SHOW_FIRST = 7
 
 // Bảng cảm hứng: lưu ảnh mẫu (chụp màn hình bộ đồ đẹp ở Pinterest, Instagram…) để phối theo.
+// items: tủ đồ (để biết bộ phối theo ảnh còn món nào trong tủ không).
 // onAdd(photo): đã thu nhỏ xong ảnh, lưu lại. onOpen(id): mở khung xem một ảnh.
-function Moodboard({ inspirations, error, onAdd, onOpen }) {
+function Moodboard({ items, inspirations, error, onAdd, onOpen }) {
   const [busy, setBusy] = useState(false) // đang thu nhỏ ảnh
   const [photoError, setPhotoError] = useState('')
   const [showAll, setShowAll] = useState(false)
@@ -31,6 +32,10 @@ function Moodboard({ inspirations, error, onAdd, onOpen }) {
   }
 
   const list = inspirations ?? []
+  const inCloset = new Set((items ?? []).map((item) => item.id))
+  // Đã phối theo ảnh, và các món đó vẫn còn trong tủ (chưa bị xóa hết)
+  const matched = (inspiration) =>
+    Array.isArray(inspiration.itemIds) && inspiration.itemIds.some((id) => inCloset.has(id))
   const shown = showAll ? list : list.slice(0, SHOW_FIRST)
 
   return (
@@ -74,7 +79,7 @@ function Moodboard({ inspirations, error, onAdd, onOpen }) {
               <li key={inspiration.id}>
                 <button type="button" className="mood-tile" onClick={() => onOpen(inspiration.id)}>
                   <img src={inspiration.photo} alt={inspiration.note || `Ảnh mẫu số ${list.length - i}`} />
-                  {inspiration.itemIds?.length > 0 && (
+                  {matched(inspiration) && (
                     <span className="mood-badge">
                       <SparkIcon size={12} />
                       Đã phối

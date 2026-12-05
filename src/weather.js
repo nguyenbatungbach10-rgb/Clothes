@@ -140,24 +140,25 @@ async function fetchWeather(place) {
   return weather
 }
 
-const placeKey = (place) => `${place.lat},${place.lon}`
+// Thời tiết lưu theo nơi và theo ngày: sang ngày mới thì tải lại dự báo của ngày mới
+const placeKey = (place, day) => `${place.lat},${place.lon}@${day}`
 
 /**
- * Thời tiết hôm nay ở nơi đã chọn.
+ * Thời tiết hôm nay ở nơi đã chọn. today: ngày hôm nay ("2026-12-05"), xem useToday.js
  * Trả về { place, weather, status, choosePlace }
  *   status: 'off' (chưa chọn nơi) | 'loading' | 'ok' | 'error'
  *   choosePlace(place | null): đổi nơi, hoặc null để tắt thời tiết
  */
-export function useWeather() {
+export function useWeather(today) {
   const [place, setPlace] = useState(savedPlace)
   const [result, setResult] = useState(() => {
     const cached = readJson(WEATHER_KEY)
     const p = savedPlace()
-    const fresh = cached && p && cached.key === placeKey(p) && Date.now() - cached.at < FRESH_FOR
+    const fresh = cached && p && cached.key === placeKey(p, today) && Date.now() - cached.at < FRESH_FOR
     return fresh ? { key: cached.key, weather: cached.weather, failed: false } : null
   })
 
-  const key = place ? placeKey(place) : null
+  const key = place ? placeKey(place, today) : null
   const current = result?.key === key ? result : null
 
   useEffect(() => {
@@ -166,24 +167,24 @@ export function useWeather() {
     fetchWeather(place).then(
       (weather) => {
         if (cancelled) return
-        writeJson(WEATHER_KEY, { key: placeKey(place), at: Date.now(), weather })
-        setResult({ key: placeKey(place), weather, failed: false })
+        writeJson(WEATHER_KEY, { key, at: Date.now(), weather })
+        setResult({ key, weather, failed: false })
       },
       (err) => {
         console.error(err)
-        if (!cancelled) setResult({ key: placeKey(place), weather: null, failed: true })
+        if (!cancelled) setResult({ key, weather: null, failed: true })
       },
     )
     return () => {
       cancelled = true
     }
-  }, [place, current])
+  }, [place, key, current])
 
   function choosePlace(next) {
     writeJson(PLACE_KEY, next)
     setPlace(next)
     // Chọn lại đúng nơi đang lỗi thì tải lại
-    if (next && result?.failed && result.key === placeKey(next)) setResult(null)
+    if (next && result?.failed && result.key === placeKey(next, today)) setResult(null)
   }
 
   let status = 'off'

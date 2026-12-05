@@ -46,6 +46,35 @@ Dữ liệu được lưu ở `users/{mã người dùng}/items/{mã món đồ}
 Quy tắc bảo mật chỉ cho chủ tủ đồ xem, thêm, sửa, xóa đồ của mình và chặn dữ liệu sai
 (khi sửa chỉ được đổi tên, loại, màu; ngày thêm vào tủ giữ nguyên).
 
+## Đưa web lên mạng (Vercel, miễn phí)
+
+**1. Gộp code vào nhánh `main`.** Vercel lấy code ở nhánh `main` để đưa lên mạng.
+Trên GitHub, mở repo → bấm **Compare & pull request** ở nhánh mới nhất (hoặc tab **Pull requests → New pull request**,
+chọn base: `main` ← compare: nhánh có code mới) → **Create pull request** → **Merge pull request** → **Confirm merge**.
+
+**2. Tạo dự án trên Vercel.**
+1. Vào [vercel.com](https://vercel.com) → **Sign Up** → chọn gói **Hobby** (miễn phí, không cần thẻ) → đăng nhập bằng GitHub.
+2. **Add New… → Project** → chọn repo `Clothes` → **Import**.
+3. Framework Preset để **Vite** (Vercel tự nhận ra). Không cần đổi Build Command hay Output Directory.
+4. Mở mục **Environment Variables**, thêm đủ 6 biến giống file `.env.local`
+   (mẹo: copy cả nội dung file `.env.local` rồi dán vào ô **Key** đầu tiên, Vercel tự tách thành 6 dòng).
+5. Bấm **Deploy**, chờ khoảng 1 phút. Xong sẽ có địa chỉ dạng `clothes-xxxx.vercel.app`.
+
+**3. Cho phép đăng nhập trên địa chỉ mới.** Firebase Console → **Authentication → Settings → Authorized domains →
+Add domain** → dán địa chỉ Vercel (chỉ phần `clothes-xxxx.vercel.app`, không có `https://`) → **Add**.
+
+Từ giờ, mỗi lần có code mới được gộp vào `main`, Vercel tự đưa bản mới lên, không cần làm lại các bước trên.
+Nếu đổi giá trị trong `.env.local`, nhớ sửa cả trong Vercel (**Settings → Environment Variables**) rồi **Redeploy**.
+
+## Cài lên màn hình điện thoại
+
+Mở địa chỉ Vercel trên điện thoại, rồi:
+- **iPhone (Safari):** bấm nút **Chia sẻ** → **Thêm vào MH chính** (Add to Home Screen).
+- **Android (Chrome):** bấm **⋮** → **Thêm vào màn hình chính** hoặc **Cài đặt ứng dụng**.
+
+Web hiện như một app riêng: có biểu tượng móc treo đồ, mở lên không có thanh địa chỉ.
+Nếu đăng nhập trong app vừa cài bị lỗi, cứ dùng web ngay trong Safari hoặc Chrome, mọi tính năng như nhau.
+
 ## Tính năng
 
 - Đăng nhập bằng Google, mỗi người một tủ đồ riêng.
@@ -89,7 +118,9 @@ Màu sắc chính vẫn đến từ quần áo của bạn: mỗi món được 
 ```
 index.html       trang HTML gốc (tiêu đề tab, icon, màu thanh trình duyệt)
 .env.example     mẫu cấu hình Firebase (bản thật để trong .env.local)
-public/          file tĩnh, dùng nguyên như vậy (favicon.svg)
+public/          file tĩnh, dùng nguyên như vậy: biểu tượng (favicon, icon-*.png),
+                 manifest.webmanifest (tên và biểu tượng khi cài lên điện thoại)
+vercel.json      cấu hình Vercel (cho trình duyệt giữ lại file đã tải, lần sau mở nhanh hơn)
 firestore.rules  quy tắc bảo mật Firestore (dán vào Firebase Console)
 src/main.jsx     điểm khởi động của React
 src/firebase.js  kết nối Firebase

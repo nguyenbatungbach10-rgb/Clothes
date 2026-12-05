@@ -18,6 +18,21 @@ export function daysAgo(n, from = new Date()) {
   return dayKey(date)
 }
 
+// "2026-12-05" -> ngày (theo giờ điện thoại)
+export function parseDayKey(day) {
+  const [y, m, d] = day.split('-').map(Number)
+  return new Date(y, m - 1, d)
+}
+
+// Các ngày trên lịch nhật ký: 4 tuần, từ thứ Hai của 3 tuần trước đến Chủ nhật tuần này
+export function calendarDays(today = new Date()) {
+  const sinceMonday = (today.getDay() + 6) % 7 // thứ Hai = 0, Chủ nhật = 6
+  const y = today.getFullYear()
+  const m = today.getMonth()
+  const start = today.getDate() - sinceMonday - 21
+  return Array.from({ length: 28 }, (_, i) => dayKey(new Date(y, m, start + i)))
+}
+
 // Danh sách ngày đã mặc của một món (luôn là danh sách, kể cả khi dữ liệu thiếu hoặc sai kiểu)
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 

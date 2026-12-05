@@ -370,6 +370,27 @@
   border-bottom: 1px solid var(--line);
 }
 
+/* Dải báo mất mạng, nằm ngay dưới thanh trên cùng */
+.offline-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 7px 16px;
+  border-top: 1px solid var(--warning-line);
+  background: var(--warning-bg);
+  color: var(--warning-ink);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.offline-bar svg {
+  flex-shrink: 0;
+}
+
 .topbar-inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -833,6 +854,147 @@
   margin-top: 14px;
 }
 
+/* Dòng thời tiết ngay dưới ngày */
+.weather-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 42px;
+  margin: -2px 0 12px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--studio);
+  color: var(--ink);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.weather-chip svg {
+  flex-shrink: 0;
+}
+
+.weather-chip b {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.weather-label {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.weather-place {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  color: var(--ink-2);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.weather-chip.is-off {
+  border-style: dashed;
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.weather-chip.is-loading {
+  cursor: default;
+  color: var(--ink-2);
+  animation: soft-blink 1.4s ease-in-out infinite;
+}
+
+@keyframes soft-blink {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* Lời nhắc theo thời tiết: mang ô, mặc ấm, mặc mát */
+.look-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--butter) 30%, transparent);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.look-tip svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* Khung chọn nơi xem thời tiết */
+.place-intro {
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.place-locate {
+  width: 100%;
+}
+
+.place-error {
+  margin-top: 8px;
+}
+
+.place-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.place-option {
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.place-option[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.place-privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.place-privacy svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
 /* ===== Thước dây vắt chéo giữa khối nâu và phần dưới ===== */
 .tape {
   position: relative;
@@ -1006,6 +1168,383 @@
   flex-shrink: 0;
   margin-top: 1px;
   color: var(--accent);
+}
+
+/* Nút "Tự phối" cạnh tiêu đề Lookbook */
+.lookbook-build {
+  flex-shrink: 0;
+}
+
+/* Khung "Tự phối đồ" */
+/* (viết .sheet-body.builder-body để thắng kiểu chung .sheet-body ở phía dưới) */
+.sheet-body.builder-body {
+  gap: 18px;
+  padding-top: 0;
+}
+
+/* Bộ đồ đang phối: dính trên cùng khi cuộn danh sách món */
+.builder-stage {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: min(30dvh, 250px);
+  margin: 0 -20px;
+  box-shadow: 0 1px 0 var(--line);
+}
+
+.builder-svg {
+  position: absolute;
+  inset: 8px;
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
+}
+
+.builder-hint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: var(--ink-2);
+  font-family: var(--serif);
+  font-size: 17px;
+  font-style: italic;
+  text-align: center;
+}
+
+.builder-summary {
+  margin-top: -6px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.builder-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.builder-group legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.builder-picked {
+  color: var(--ink);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.builder-row {
+  display: flex;
+  gap: 10px;
+  margin: 0 -20px;
+  padding: 2px 20px 4px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.builder-row::-webkit-scrollbar {
+  display: none;
+}
+
+.builder-item {
+  display: flex;
+  flex: 0 0 92px;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  scroll-snap-align: start;
+}
+
+.builder-art {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--studio);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: box-shadow 0.15s;
+}
+
+.builder-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.builder-garment {
+  width: 72%;
+  height: 72%;
+}
+
+.builder-item[aria-pressed='true'] .builder-art {
+  box-shadow: inset 0 0 0 2.5px var(--accent);
+}
+
+.builder-item[aria-pressed='true'] .builder-name {
+  font-weight: 600;
+}
+
+.builder-check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--surface);
+}
+
+.builder-name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.builder-item:active .builder-art {
+  transform: scale(0.97);
+}
+
+/* Khung sửa nhật ký: không có ảnh bộ đồ ở trên nên trả lại khoảng trống phía trên */
+.sheet-body.daylog-body {
+  padding-top: 8px;
+}
+
+/* ===== Nhật ký mặc đồ ===== */
+.diary {
+  display: grid;
+  gap: 18px;
+}
+
+.diary-cal {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.diary-wd {
+  padding-bottom: 2px;
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.diary-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 54px;
+  padding: 7px 2px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.diary-num {
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.diary-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 9px;
+}
+
+.diary-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--swatch-ring);
+}
+
+.diary-more {
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.diary-day[aria-current='date'] {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.diary-day[aria-pressed='true'] {
+  background: var(--ink);
+  box-shadow: none;
+  color: var(--on-ink);
+}
+
+.diary-day[aria-pressed='true'] .diary-dot {
+  box-shadow: 0 0 0 1.5px var(--on-ink);
+}
+
+.diary-day.is-future {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink-3);
+  cursor: default;
+  opacity: 0.6;
+}
+
+.diary-day:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.diary-side {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.diary-detail,
+.diary-stats {
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 10px 24px rgb(43 34 28 / 0.06);
+}
+
+.diary-date {
+  margin-top: 2px;
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.diary-list,
+.diary-top {
+  margin-top: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.diary-list li,
+.diary-top li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--line-strong);
+  font-size: 14.5px;
+}
+
+.diary-item-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.diary-item-cat,
+.diary-count {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.diary-none {
+  margin-top: 8px;
+  color: var(--ink-2);
+  font-family: var(--serif);
+  font-size: 15px;
+  font-style: italic;
+}
+
+.diary-edit {
+  margin-top: 14px;
+}
+
+.diary-top {
+  counter-reset: rank;
+}
+
+.diary-top li::before {
+  content: counter(rank, decimal-leading-zero);
+  counter-increment: rank;
+  color: var(--accent);
+  font-family: var(--serif);
+  font-size: 15px;
+  font-style: italic;
+}
+
+@media (min-width: 768px) {
+  .diary {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+
+  .diary-day {
+    min-height: 64px;
+  }
+}
+
+/* Máy tính: không cần cuộn ngang, các món xuống dòng */
+@media (min-width: 768px) {
+  .builder-row {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 2px 0 4px;
+    overflow: visible;
+  }
+}
+
+/* Nút "Phối đồ với món này" trong khung chi tiết */
+.style-with {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: -14px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 /* Cuốn mẫu vải (bảng màu) */
@@ -1362,6 +1901,27 @@
   }
 
   .wear-toggle[aria-pressed='false']:hover {
+    background: var(--studio);
+  }
+
+  .builder-item[aria-pressed='false']:hover .builder-art {
+    box-shadow: inset 0 0 0 1px var(--ink-3);
+  }
+
+  .diary-day[aria-pressed='false']:not(:disabled):hover {
+    background: var(--studio);
+  }
+
+  .style-with:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  button.weather-chip:hover {
+    border-color: var(--ink-3);
+  }
+
+  .place-option:not([aria-pressed='true']):hover {
     background: var(--studio);
   }
 }

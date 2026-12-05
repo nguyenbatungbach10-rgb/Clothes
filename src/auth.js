@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth'
-import { auth, googleProvider } from './firebase.js'
+import { clearIndexedDbPersistence, terminate } from 'firebase/firestore'
+import { auth, db, googleProvider } from './firebase.js'
 
 // Cho biết ai đang đăng nhập:
 // undefined = đang kiểm tra, null = chưa đăng nhập, còn lại = thông tin người dùng
@@ -18,8 +19,18 @@ export function loginWithGoogle() {
   return signInWithPopup(auth, googleProvider)
 }
 
-export function logout() {
-  return signOut(auth)
+// Đăng xuất, xóa luôn bản sao tủ đồ đang giữ trên máy (người khác dùng máy này sẽ không xem được),
+// rồi tải lại trang
+export async function logout() {
+  await signOut(auth)
+  try {
+    await terminate(db)
+    await clearIndexedDbPersistence(db)
+  } catch (err) {
+    // Đang mở web ở tab khác thì chưa xóa được; lần đăng xuất sau sẽ xóa
+    console.error(err)
+  }
+  window.location.reload()
 }
 
 // Đổi mã lỗi của Firebase thành câu tiếng Việt dễ hiểu.

@@ -174,6 +174,82 @@ export function HangerIcon(props) {
   )
 }
 
+// Biểu tượng thời tiết. kind: sun | cloud-sun | cloud | fog | rain | storm | snow
+const CLOUD = 'M7.5 18.5h9.8a3.7 3.7 0 0 0 .4-7.4 5.5 5.5 0 0 0-10.6 1.2 3.1 3.1 0 0 0 .4 6.2z'
+
+export function WeatherIcon({ kind, ...props }) {
+  if (kind === 'sun') {
+    return (
+      <Icon {...props}>
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5l1.5 1.5M17 17l1.5 1.5M5.5 18.5L7 17M17 7l1.5-1.5" />
+      </Icon>
+    )
+  }
+  if (kind === 'cloud-sun') {
+    return (
+      <Icon {...props}>
+        <path d="M8.2 4.2v1.4M3.6 8.6H5M4.9 5.3l1 1M11.5 5.3l-1 1" />
+        <path d="M5.6 11.6a3 3 0 0 1 5.5-2.4" />
+        <path d="M9 19.5h8.6a3.2 3.2 0 0 0 .3-6.4 4.8 4.8 0 0 0-9.2 1 2.7 2.7 0 0 0 .3 5.4z" />
+      </Icon>
+    )
+  }
+  const lines = {
+    fog: <path d="M5 21h10M9 23h10" transform="translate(0 -2)" />,
+    rain: <path d="M8.5 20.5l-1 2M12.5 20.5l-1 2M16.5 20.5l-1 2" transform="translate(0 -1.5)" />,
+    storm: <path d="M12.8 17.5l-2 3h3l-2 3" transform="translate(0 -2)" />,
+    snow: <path d="M8.5 21.2h.01M12 22.2h.01M15.5 21.2h.01" strokeWidth="2.6" transform="translate(0 -1.5)" />,
+  }[kind]
+  return (
+    <Icon {...props}>
+      <path d={CLOUD} transform={lines ? 'translate(0 -2.5)' : undefined} />
+      {lines}
+    </Icon>
+  )
+}
+
+// Đám mây bị gạch: mất mạng
+export function CloudOffIcon(props) {
+  return (
+    <Icon {...props}>
+      <path d="M7.5 18.5h9.8a3.7 3.7 0 0 0 1.6-7 5.5 5.5 0 0 0-9.4-3.4M6.6 9.8a5.4 5.4 0 0 0-.3 2.5 3.1 3.1 0 0 0 1.2 6.2" />
+      <path d="M3.5 3.5l17 17" />
+    </Icon>
+  )
+}
+
+// Ghim vị trí trên bản đồ
+export function PinIcon(props) {
+  return (
+    <Icon {...props}>
+      <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" />
+      <circle cx="12" cy="10" r="2.3" />
+    </Icon>
+  )
+}
+
+// Chiếc ô (nhắc mang ô khi trời mưa)
+export function UmbrellaIcon(props) {
+  return (
+    <Icon {...props}>
+      <path d="M3 12a9 9 0 0 1 18 0z" />
+      <path d="M12 12v6.5a2 2 0 0 1-4 0" />
+      <path d="M12 3v-.5" />
+    </Icon>
+  )
+}
+
+// Nhiệt kế (nhắc mặc ấm hoặc mặc mát)
+export function ThermometerIcon(props) {
+  return (
+    <Icon {...props}>
+      <path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z" />
+      <path d="M12 9v7.5" />
+    </Icon>
+  )
+}
+
 // Logo chữ G nhiều màu của Google (giữ đúng màu gốc)
 export function GoogleIcon() {
   return (

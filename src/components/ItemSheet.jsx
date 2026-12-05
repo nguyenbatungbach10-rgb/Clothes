@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { parseColor, swatchBackground } from '../colors.js'
+import { pinterestUrl } from '../formulas.js'
 import { dbErrorMessage, getCategory, setWorn, updateItem } from '../items.js'
 import { dayKey, wearSummary, wornOn } from '../wear.js'
 import { Garment } from './Garment.jsx'
-import { CheckIcon, CloseIcon, EditIcon, HangerIcon, SparkIcon, TrashIcon } from './Icons.jsx'
+import { CheckIcon, CloseIcon, EditIcon, ExternalIcon, HangerIcon, SparkIcon, TrashIcon } from './Icons.jsx'
 import ItemFields from './ItemFields.jsx'
 import Sheet from './Sheet.jsx'
 
@@ -175,10 +176,22 @@ function ItemDetail({ item, number, onClose, onEdit, onDelete, onStyle, onToggle
           {wornToday ? <CheckIcon size={18} /> : <HangerIcon size={18} />}
           {wornToday ? 'Đã mặc hôm nay' : 'Hôm nay mặc món này'}
         </button>
-        <button type="button" className="style-with" onClick={() => onStyle(item)}>
-          <SparkIcon size={18} />
-          Phối đồ với món này
-        </button>
+        <div className="detail-links">
+          <button type="button" className="style-with" onClick={() => onStyle(item)}>
+            <SparkIcon size={18} />
+            Phối đồ với món này
+          </button>
+          {/* Mở Pinterest tìm sẵn cách người khác phối đúng món này */}
+          <a
+            className="style-with"
+            href={pinterestUrl(`cách phối ${item.name}`)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <ExternalIcon size={18} />
+            Tìm ý tưởng phối
+          </a>
+        </div>
       </div>
 
       <div className="sheet-foot">

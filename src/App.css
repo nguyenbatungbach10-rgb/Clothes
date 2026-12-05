@@ -1327,6 +1327,176 @@
   transform: scale(0.97);
 }
 
+/* ===== Cảm hứng: công thức phối đồ ===== */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.formulas {
+  display: flex;
+  gap: 14px;
+  margin: 0 -16px;
+  padding: 4px 16px 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.formulas::-webkit-scrollbar {
+  display: none;
+}
+
+.formula-card {
+  display: flex;
+  flex: 0 0 min(82vw, 320px);
+  flex-direction: column;
+  padding: 10px 10px 14px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 10px 24px rgb(43 34 28 / 0.07);
+  scroll-snap-align: start;
+}
+
+.formula-stage {
+  position: relative;
+  aspect-ratio: 480 / 380;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.formula-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Món còn thiếu: viền nét đứt */
+.flatlay-ghost {
+  color: var(--ink-3);
+}
+
+.formula-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 2px 8px rgb(43 34 28 / 0.1);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.formula-badge.is-ready {
+  background: var(--butter);
+  color: #2b221c;
+}
+
+.formula-body {
+  padding: 12px 4px 0;
+}
+
+.formula-name {
+  margin-top: 2px;
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.formula-desc {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.formula-tip {
+  margin-top: 8px;
+  color: var(--ink-2);
+  font-family: var(--serif);
+  font-size: 14.5px;
+  font-style: italic;
+  line-height: 1.45;
+}
+
+.formula-have,
+.formula-missing {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line-strong);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.formula-have {
+  color: var(--success);
+}
+
+.formula-missing {
+  color: var(--accent);
+}
+
+.formula-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: auto;
+  padding: 14px 4px 0;
+}
+
+.formula-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+}
+
+@media (min-width: 768px) {
+  .formulas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    margin: 0;
+    padding: 4px 0 0;
+    overflow: visible;
+  }
+}
+
 /* Khung sửa nhật ký: không có ảnh bộ đồ ở trên nên trả lại khoảng trống phía trên */
 .sheet-body.daylog-body {
   padding-top: 8px;
@@ -1530,15 +1700,22 @@
   }
 }
 
-/* Nút "Phối đồ với món này" trong khung chi tiết */
+/* Nút "Phối đồ với món này", "Tìm ý tưởng phối" trong khung chi tiết */
+.detail-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 20px;
+  margin-top: -14px;
+}
+
 .style-with {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  width: 100%;
   min-height: 44px;
-  margin-top: -14px;
+  text-decoration: none;
   border: 0;
   background: none;
   color: var(--accent);
@@ -1910,6 +2087,14 @@
 
   .diary-day[aria-pressed='false']:not(:disabled):hover {
     background: var(--studio);
+  }
+
+  .chip[aria-pressed='false']:hover {
+    border-color: var(--ink-3);
+  }
+
+  .formula-more:hover {
+    text-decoration-color: currentColor;
   }
 
   .style-with:hover {

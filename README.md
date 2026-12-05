@@ -109,6 +109,10 @@ Nếu đăng nhập trong app vừa cài bị lỗi, cứ dùng web ngay trong S
   có mạng lại thì tự gửi lên. Khi đăng xuất, bản sao trên máy được xóa.
 - **Tự phối đồ**: bấm "Tự phối" ở mục Lookbook (hoặc "Phối đồ với món này" trong khung chi tiết một món),
   chọn mỗi loại một món, xem cả bộ bày ra rồi lưu vào lookbook hoặc ghi là mặc hôm nay.
+- **Cảm hứng**: 13 công thức phối đồ quen thuộc (tối giản, công sở, street style, denim, Hàn Quốc, vintage…).
+  Mỗi công thức tự tìm món hợp trong tủ của bạn; món còn thiếu vẽ bằng nét đứt. Bấm "Thử bộ này" để mở
+  Tự phối với các món đó, hoặc "Xem thêm ảnh mẫu" để xem ảnh người thật mặc kiểu này trên Pinterest.
+  Trong khung chi tiết một món có thêm "Tìm ý tưởng phối" (tìm ảnh phối với đúng món đó).
 
 ## Các lệnh
 
@@ -159,6 +163,7 @@ src/outfit.js    gợi ý bộ phối đồ mỗi ngày, mùa và ngày tháng t
 src/photo.js     thu nhỏ ảnh chụp trước khi lưu
 src/wear.js      ghi lại ngày mặc từng món (Mặc hôm nay)
 src/looks.js     lưu, xóa, lấy danh sách bộ phối trong lookbook
+src/formulas.js  các công thức phối đồ (mục Cảm hứng) và cách tìm món hợp trong tủ
 src/weather.js   thời tiết hôm nay (Open-Meteo), danh sách thành phố, lời nhắc mang ô, mặc ấm
 src/useToast.js  thông báo ngắn ở cuối màn hình
 src/useOnline.js biết đang có mạng hay mất mạng
@@ -174,6 +179,7 @@ src/components/
   Lookbook         mục các bộ phối đã lưu
   OutfitBuilder    khung "Tự phối đồ": chọn từng món, lưu vào lookbook hoặc mặc hôm nay
   ItemPicker       danh sách món chia theo loại để chọn (dùng cho Tự phối và Nhật ký)
+  Inspiration      mục "Cảm hứng": thẻ công thức phối, món còn thiếu, thử bộ này
   Diary            mục "Nhật ký": lịch 4 tuần, xem lại từng ngày, món mặc nhiều nhất
   DayLogSheet      khung ghi bù hoặc sửa những món đã mặc trong một ngày
   SwatchBook       bảng màu kiểu cuốn mẫu vải

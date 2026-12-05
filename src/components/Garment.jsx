@@ -45,8 +45,17 @@ function shapeOf(category) {
 // Phần thân hình vẽ. Dùng chung cho thẻ món đồ, khung xem trước và hình minh họa.
 // color: kết quả của parseColor() (hoặc null)
 // shadow: thêm bóng đổ phẳng (khi bày đồ trên mặt phẳng, kiểu flat-lay)
-export function GarmentShape({ category, color, patternId, shadow = false }) {
+// ghost: chỉ vẽ viền nét đứt (món còn thiếu trong công thức phối)
+export function GarmentShape({ category, color, patternId, shadow = false, ghost = false }) {
   const shape = shapeOf(category)
+  if (ghost) {
+    return (
+      <g fill="none" stroke="currentColor" strokeWidth="1.6" strokeDasharray="5 4" strokeLinecap="round" strokeLinejoin="round">
+        {shape.handle && <path d={shape.handle} vectorEffect="non-scaling-stroke" />}
+        <path d={shape.body} vectorEffect="non-scaling-stroke" />
+      </g>
+    )
+  }
   const base = color?.hex ?? NEUTRAL
   // Viền tối hơn màu áo; áo màu rất tối thì viền sáng hơn, để nhìn rõ trên nền tối
   const outline = luminance(base) < 0.06 ? mix(base, '#ffffff', 0.32) : mix(base, '#000000', 0.3)

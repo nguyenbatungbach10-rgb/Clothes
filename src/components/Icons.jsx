@@ -219,6 +219,17 @@ export function CloudOffIcon(props) {
   )
 }
 
+// Mũi tên ra ngoài: mở trang web khác
+export function ExternalIcon(props) {
+  return (
+    <Icon {...props}>
+      <path d="M14 4h6v6" />
+      <path d="M20 4l-9 9" />
+      <path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" />
+    </Icon>
+  )
+}
+
 // Ghim vị trí trên bản đồ
 export function PinIcon(props) {
   return (

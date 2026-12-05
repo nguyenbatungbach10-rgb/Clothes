@@ -14,6 +14,7 @@ import { Footer, Marquee, SectionHead, TapeMeasure } from './Decor.jsx'
 import Diary from './Diary.jsx'
 import { Collections, SearchBox } from './FilterBar.jsx'
 import Hero from './Hero.jsx'
+import Inspiration from './Inspiration.jsx'
 import { AlertIcon, PlusIcon } from './Icons.jsx'
 import ItemGrid, { GridSkeleton } from './ItemGrid.jsx'
 import ItemSheet from './ItemSheet.jsx'
@@ -180,6 +181,7 @@ function HomeScreen({ user }) {
             onBuild={() => openBuilder()}
             onToast={showToast}
           />
+          <Inspiration items={items} onTry={(ids) => openBuilder(ids)} />
           <Diary items={items} onEditDay={(day) => setLogging({ key: `daylog-${Date.now()}`, day })} />
 
           <section className="section" aria-labelledby="collection-title">

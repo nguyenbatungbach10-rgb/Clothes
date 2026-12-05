@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
 import { parseColor } from '../colors.js'
-import { CATEGORIES, dbErrorMessage, setWorn } from '../items.js'
+import { dbErrorMessage, setWorn } from '../items.js'
 import { MAX_LOOK_ITEMS, lookKey, saveLook, sortForLook } from '../looks.js'
 import { dayKey } from '../wear.js'
 import FlatLay from './FlatLay.jsx'
-import { Garment } from './Garment.jsx'
-import { CheckIcon, CloseIcon, HangerIcon, HeartIcon } from './Icons.jsx'
+import { CloseIcon, HangerIcon, HeartIcon } from './Icons.jsx'
+import ItemPicker from './ItemPicker.jsx'
 import Sheet from './Sheet.jsx'
 
 // Khung "Tự phối đồ": chọn mỗi loại một món, xem cả bộ bày ra phía trên,
@@ -57,11 +57,6 @@ function OutfitBuilder({ uid, items, looks, open, initialIds = [], onClose, onTo
     })
   }
 
-  const groups = CATEGORIES.map((category) => ({
-    category,
-    list: (items ?? []).filter((item) => item.category === category.id),
-  })).filter((group) => group.list.length > 0)
-
   return (
     <Sheet open={open} onClose={onClose} labelledBy="builder-title" className="builder-sheet">
       <div className="sheet-inner">
@@ -85,45 +80,7 @@ function OutfitBuilder({ uid, items, looks, open, initialIds = [], onClose, onTo
             {chosen.length > 0 ? `${chosen.length} món: ${chosen.map((item) => item.name).join(' · ')}` : 'Mỗi loại chọn một món, bấm lần nữa để bỏ.'}
           </p>
 
-          {groups.map(({ category, list }) => {
-            const selected = chosen.find((item) => item.category === category.id)
-            return (
-              <fieldset key={category.id} className="builder-group">
-                <legend>
-                  {category.label}
-                  {selected && <span className="builder-picked"> · {selected.name}</span>}
-                </legend>
-                <div className="builder-row">
-                  {list.map((item) => {
-                    const on = ids.includes(item.id)
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        className="builder-item"
-                        aria-pressed={on}
-                        onClick={() => toggle(item)}
-                      >
-                        <span className={`builder-art pat pat-${category.pattern}`}>
-                          {item.photo ? (
-                            <img src={item.photo} alt="" loading="lazy" />
-                          ) : (
-                            <Garment className="builder-garment" category={item.category} color={parseColor(item.color)} />
-                          )}
-                          {on && (
-                            <span className="builder-check">
-                              <CheckIcon size={14} />
-                            </span>
-                          )}
-                        </span>
-                        <span className="builder-name">{item.name}</span>
-                      </button>
-                    )
-                  })}
-                </div>
-              </fieldset>
-            )
-          })}
+          <ItemPicker items={items ?? []} selectedIds={ids} onToggle={toggle} />
         </div>
 
         <div className="sheet-foot">

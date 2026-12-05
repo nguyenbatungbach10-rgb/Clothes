@@ -101,6 +101,8 @@ Nếu đăng nhập trong app vừa cài bị lỗi, cứ dùng web ngay trong S
   chưa mặc trong 30 ngày qua.
 - **Lookbook**: bấm nút trái tim ở góc ảnh "Gợi ý hôm nay" để lưu bộ đang xem. Các bộ đã lưu nằm trong
   mục Lookbook, mặc lại chỉ với một lần bấm.
+- **Nhật ký**: lịch 4 tuần, mỗi ngày là những chấm màu của các món đã mặc. Bấm vào một ngày để xem lại;
+  quên ghi thì bấm "Ghi đồ đã mặc" để ghi bù, ghi nhầm thì "Sửa ngày này". Bên cạnh là 3 món mặc nhiều nhất.
 - **Tự phối đồ**: bấm "Tự phối" ở mục Lookbook (hoặc "Phối đồ với món này" trong khung chi tiết một món),
   chọn mỗi loại một món, xem cả bộ bày ra rồi lưu vào lookbook hoặc ghi là mặc hôm nay.
 
@@ -165,6 +167,9 @@ src/components/
   FlatLay          bày một bộ đồ trên mặt phẳng (dùng cho gợi ý và lookbook)
   Lookbook         mục các bộ phối đã lưu
   OutfitBuilder    khung "Tự phối đồ": chọn từng món, lưu vào lookbook hoặc mặc hôm nay
+  ItemPicker       danh sách món chia theo loại để chọn (dùng cho Tự phối và Nhật ký)
+  Diary            mục "Nhật ký": lịch 4 tuần, xem lại từng ngày, món mặc nhiều nhất
+  DayLogSheet      khung ghi bù hoặc sửa những món đã mặc trong một ngày
   SwatchBook       bảng màu kiểu cuốn mẫu vải
   FilterBar        bộ sưu tập theo loại (nút lọc), ô tìm kiếm
   ItemGrid         lưới thẻ món đồ (bấm vào thẻ để xem chi tiết)

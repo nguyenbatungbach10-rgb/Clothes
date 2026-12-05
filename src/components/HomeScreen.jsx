@@ -8,7 +8,9 @@ import { useToast } from '../useToast.js'
 import AddItemSheet from './AddItemSheet.jsx'
 import ClosetArt from './ClosetArt.jsx'
 import ConfirmDialog from './ConfirmDialog.jsx'
+import DayLogSheet from './DayLogSheet.jsx'
 import { Footer, Marquee, SectionHead, TapeMeasure } from './Decor.jsx'
+import Diary from './Diary.jsx'
 import { Collections, SearchBox } from './FilterBar.jsx'
 import Hero from './Hero.jsx'
 import { AlertIcon, PlusIcon } from './Icons.jsx'
@@ -36,6 +38,7 @@ function HomeScreen({ user }) {
   const [openId, setOpenId] = useState(null) // món đang xem chi tiết
   const [toDelete, setToDelete] = useState(null) // món đang hỏi xóa
   const [builder, setBuilder] = useState(null) // khung "Tự phối đồ": null = đóng, { key, ids } = đang mở
+  const [logging, setLogging] = useState(null) // khung sửa nhật ký: null = đóng, { key, day } = đang mở
   const [toast, showToast] = useToast()
 
   const summary = useMemo(() => (items ? summarize(items) : null), [items])
@@ -85,7 +88,7 @@ function HomeScreen({ user }) {
 
   // Mở khung "Tự phối đồ" (mỗi lần mở là một bộ mới, có thể chọn sẵn vài món)
   function openBuilder(ids = []) {
-    setBuilder({ key: Date.now(), ids })
+    setBuilder({ key: `builder-${Date.now()}`, ids })
   }
 
   // Từ khung chi tiết bấm "Phối đồ với món này"
@@ -175,6 +178,7 @@ function HomeScreen({ user }) {
             onBuild={() => openBuilder()}
             onToast={showToast}
           />
+          <Diary items={items} onEditDay={(day) => setLogging({ key: `daylog-${Date.now()}`, day })} />
 
           <section className="section" aria-labelledby="collection-title">
             <SectionHead
@@ -217,13 +221,22 @@ function HomeScreen({ user }) {
         onToast={showToast}
       />
       <OutfitBuilder
-        key={builder?.key ?? 'closed'}
+        key={builder?.key ?? 'builder-closed'}
         uid={uid}
         items={items}
         looks={looksError ? [] : looks}
         open={Boolean(builder)}
         initialIds={builder?.ids}
         onClose={() => setBuilder(null)}
+        onToast={showToast}
+      />
+      <DayLogSheet
+        key={logging?.key ?? 'daylog-closed'}
+        uid={uid}
+        items={items}
+        day={logging?.day}
+        open={Boolean(logging)}
+        onClose={() => setLogging(null)}
         onToast={showToast}
       />
       <ConfirmDialog item={toDelete} onCancel={() => setToDelete(null)} onConfirm={confirmDelete} />

@@ -13,7 +13,7 @@ import {
   writeBatch,
 } from 'firebase/firestore'
 import { db } from './firebase.js'
-import { wearChange } from './wear.js'
+import { wearChange, wornOn } from './wear.js'
 
 // Các loại đồ. "id" được lưu vào Firestore, "label" để hiện lên màn hình,
 // "pattern" là họa tiết vải làm nền cho thẻ món đồ (xem src/patterns.css).
@@ -87,6 +87,18 @@ export function updateItem(uid, itemId, changes) {
 export function setWorn(uid, items, day, worn) {
   const batch = writeBatch(db)
   for (const item of items) batch.update(doc(itemsOf(uid), item.id), wearChange(item, day, worn))
+  return batch.commit()
+}
+
+// Sửa nhật ký một ngày: wornIds là mã các món đã mặc ngày đó.
+// Món có trong wornIds thì đánh dấu, món không có thì bỏ đánh dấu; món không đổi thì không ghi lại.
+export function logDay(uid, items, day, wornIds) {
+  const changed = items.filter((item) => wornOn(item, day) !== wornIds.includes(item.id))
+  if (changed.length === 0) return Promise.resolve()
+  const batch = writeBatch(db)
+  for (const item of changed) {
+    batch.update(doc(itemsOf(uid), item.id), wearChange(item, day, wornIds.includes(item.id)))
+  }
   return batch.commit()
 }
 

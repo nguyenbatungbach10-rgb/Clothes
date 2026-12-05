@@ -1,5 +1,6 @@
 import { parseColor } from './colors.js'
 import { daysAgo, wornDaysOf } from './wear.js'
+import { jacketChance } from './weather.js'
 
 // Lịch thời trang và gợi ý phối đồ. Mọi thứ tính trên máy, không lưu gì thêm vào Firestore.
 
@@ -75,9 +76,10 @@ function noteOf(pieces) {
 /**
  * Gợi ý một bộ đồ từ tủ. Trả về null nếu chưa đủ đồ (cần áo + quần, hoặc váy).
  * attempt: số lần bấm "Đổi bộ khác" (0 = bộ của hôm nay)
+ * weather: thời tiết hôm nay (xem weather.js); không có thì đoán lạnh hay nóng theo mùa
  * Kết quả: { pieces: [{ role, item, color }], note, key }
  */
-export function suggestOutfit(items, { date = new Date(), attempt = 0 } = {}) {
+export function suggestOutfit(items, { date = new Date(), attempt = 0, weather = null } = {}) {
   const of = (category) => items.filter((i) => i.category === category)
   const tops = of('top')
   const bottoms = of('bottom')
@@ -91,12 +93,13 @@ export function suggestOutfit(items, { date = new Date(), attempt = 0 } = {}) {
   const day = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
   const rand = random(hash(day) + attempt * 7919)
   const pick = (list) => list[Math.floor(rand() * list.length)]
-  const { cold } = seasonOf(date)
+  // Khả năng có áo khoác: theo nhiệt độ thật nếu có, không thì theo mùa
+  const outerChance = weather ? jacketChance(weather) : seasonOf(date).cold ? 0.85 : 0.25
 
   let best = null
   for (let k = 0; k < 30; k++) {
     const pieces = []
-    if (outers.length > 0 && (cold ? rand() < 0.85 : rand() < 0.25)) {
+    if (outers.length > 0 && rand() < outerChance) {
       pieces.push({ role: 'outer', item: pick(outers) })
     }
     if (dresses.length > 0 && (!canSeparates || rand() < 0.35)) {

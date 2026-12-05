@@ -4,24 +4,29 @@ import { dbErrorMessage, getCategory, setWorn } from '../items.js'
 import { deleteLook, lookKey, saveLook } from '../looks.js'
 import { formatDay, suggestOutfit } from '../outfit.js'
 import { dayKey, wornOn } from '../wear.js'
+import { describeWeather, isRainy, useWeather, weatherTip } from '../weather.js'
 import ClosetArt from './ClosetArt.jsx'
 import FlatLay from './FlatLay.jsx'
-import { CheckIcon, HangerIcon, HeartIcon, ShuffleIcon } from './Icons.jsx'
+import { CheckIcon, HangerIcon, HeartIcon, PinIcon, ShuffleIcon, ThermometerIcon, UmbrellaIcon, WeatherIcon } from './Icons.jsx'
+import PlaceSheet from './PlaceSheet.jsx'
 
 // Khung "Gợi ý hôm nay": một bộ đồ phối từ chính tủ của bạn, bấm để đổi bộ khác
 function OutfitCard({ uid, items, looks, onToast }) {
   const [today] = useState(() => new Date())
   const [attempt, setAttempt] = useState(0)
+  const { place, weather, status: weatherStatus, choosePlace } = useWeather()
+  const [placeOpen, setPlaceOpen] = useState(false)
   const outfit = useMemo(
-    () => (items ? suggestOutfit(items, { date: today, attempt }) : null),
-    [items, today, attempt],
+    () => (items ? suggestOutfit(items, { date: today, attempt, weather }) : null),
+    [items, today, attempt, weather],
   )
+  const tip = weather ? weatherTip(weather) : null
 
   // Đổi sang bộ khác (bỏ qua nếu ra lại đúng bộ đang xem)
   function shuffle() {
     let next = attempt + 1
     for (let k = 0; k < 8; k++) {
-      const candidate = suggestOutfit(items, { date: today, attempt: next })
+      const candidate = suggestOutfit(items, { date: today, attempt: next, weather })
       if (!candidate || candidate.key !== outfit?.key) break
       next++
     }
@@ -80,6 +85,16 @@ function OutfitCard({ uid, items, looks, onToast }) {
         )}
       </header>
 
+      {outfit && (
+        <WeatherChip
+          status={weatherStatus}
+          place={place}
+          weather={weather}
+          onOpen={() => setPlaceOpen(true)}
+          onRetry={() => choosePlace(place)}
+        />
+      )}
+
       <div className="look-stage linen">
         {items === null ? (
           <div className="look-loading" />
@@ -123,13 +138,68 @@ function OutfitCard({ uid, items, looks, onToast }) {
             ))}
           </ul>
           <p className="look-note">{outfit.note}</p>
+          {tip && (
+            <p className="look-tip">
+              {isRainy(weather) ? <UmbrellaIcon size={18} /> : <ThermometerIcon size={18} />}
+              {tip}
+            </p>
+          )}
           <button type="button" className="wear-toggle look-wear" aria-pressed={wornAll} onClick={toggleWear}>
             {wornAll ? <CheckIcon size={18} /> : <HangerIcon size={18} />}
             {wornAll ? 'Đã mặc bộ này hôm nay' : 'Mặc bộ này hôm nay'}
           </button>
         </>
       )}
+
+      <PlaceSheet open={placeOpen} place={place} onChoose={choosePlace} onClose={() => setPlaceOpen(false)} />
     </article>
+  )
+}
+
+// Dòng thời tiết dưới ngày: chưa chọn nơi thì mời chọn, có rồi thì hiện nhiệt độ (bấm để đổi nơi)
+function WeatherChip({ status, place, weather, onOpen, onRetry }) {
+  if (status === 'off') {
+    return (
+      <button type="button" className="weather-chip is-off" onClick={onOpen}>
+        <WeatherIcon kind="cloud-sun" size={18} />
+        Thêm thời tiết để gợi ý hợp hơn
+      </button>
+    )
+  }
+  if (status === 'loading') {
+    return (
+      <p className="weather-chip is-loading" role="status">
+        <WeatherIcon kind="cloud" size={18} />
+        Đang xem thời tiết {place.name}…
+      </p>
+    )
+  }
+  if (status === 'error') {
+    return (
+      <button type="button" className="weather-chip is-off" onClick={onRetry}>
+        <WeatherIcon kind="cloud" size={18} />
+        Chưa tải được thời tiết. Bấm để thử lại
+      </button>
+    )
+  }
+  const { label, icon } = describeWeather(weather.code)
+  return (
+    <button
+      type="button"
+      className="weather-chip"
+      onClick={onOpen}
+      aria-label={`Thời tiết ${place.name}: ${weather.temp} độ, ${label}, từ ${weather.min} đến ${weather.max} độ. Bấm để đổi nơi`}
+    >
+      <WeatherIcon kind={icon} size={20} />
+      <b>{weather.temp}°</b>
+      <span className="weather-label">
+        {label} · {weather.min}–{weather.max}°
+      </span>
+      <span className="weather-place">
+        <PinIcon size={14} />
+        {place.name}
+      </span>
+    </button>
   )
 }
 

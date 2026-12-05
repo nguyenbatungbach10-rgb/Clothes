@@ -833,6 +833,147 @@
   margin-top: 14px;
 }
 
+/* Dòng thời tiết ngay dưới ngày */
+.weather-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 42px;
+  margin: -2px 0 12px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--studio);
+  color: var(--ink);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.weather-chip svg {
+  flex-shrink: 0;
+}
+
+.weather-chip b {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.weather-label {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.weather-place {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  color: var(--ink-2);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.weather-chip.is-off {
+  border-style: dashed;
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.weather-chip.is-loading {
+  cursor: default;
+  color: var(--ink-2);
+  animation: soft-blink 1.4s ease-in-out infinite;
+}
+
+@keyframes soft-blink {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* Lời nhắc theo thời tiết: mang ô, mặc ấm, mặc mát */
+.look-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--butter) 30%, transparent);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.look-tip svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* Khung chọn nơi xem thời tiết */
+.place-intro {
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.place-locate {
+  width: 100%;
+}
+
+.place-error {
+  margin-top: 8px;
+}
+
+.place-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.place-option {
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.place-option[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.place-privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.place-privacy svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
 /* ===== Thước dây vắt chéo giữa khối nâu và phần dưới ===== */
 .tape {
   position: relative;
@@ -1362,6 +1503,14 @@
   }
 
   .wear-toggle[aria-pressed='false']:hover {
+    background: var(--studio);
+  }
+
+  button.weather-chip:hover {
+    border-color: var(--ink-3);
+  }
+
+  .place-option:not([aria-pressed='true']):hover {
     background: var(--studio);
   }
 }

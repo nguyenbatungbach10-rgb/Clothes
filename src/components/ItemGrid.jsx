@@ -21,10 +21,14 @@ function ItemTile({ item, number, onOpen }) {
 
   return (
     <li className="tile">
-      {/* Ô hình nền họa tiết vải theo loại (sau này có thể thay bằng ảnh chụp) */}
-      <div className={`tile-art pat pat-${category.pattern}`}>
+      {/* Có ảnh chụp thì hiện ảnh, không thì hình vẽ trên nền họa tiết vải theo loại */}
+      <div className={`tile-art pat pat-${category.pattern}${item.photo ? ' has-photo' : ''}`}>
+        {item.photo ? (
+          <img className="tile-photo" src={item.photo} alt="" loading="lazy" decoding="async" />
+        ) : (
+          <Garment className="tile-garment" category={item.category} color={color} />
+        )}
         {number && <span className="tile-no">No. {String(number).padStart(2, '0')}</span>}
-        <Garment className="tile-garment" category={item.category} color={color} />
       </div>
       {/* Nút trong suốt phủ cả thẻ: bấm vào đâu trên thẻ cũng mở chi tiết */}
       <button

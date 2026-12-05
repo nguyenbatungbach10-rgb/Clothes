@@ -1055,6 +1055,29 @@
   color: var(--ink-2);
 }
 
+/* Món có ảnh chụp: ảnh phủ kín ô, số thứ tự nằm trên nhãn nhỏ cho dễ đọc */
+.tile-art.has-photo {
+  overflow: hidden;
+}
+
+.tile-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.has-photo .tile-no {
+  top: 8px;
+  left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+}
+
 /* Nút trong suốt phủ cả thẻ (bấm để xem chi tiết) */
 .tile-hit {
   position: absolute;
@@ -1121,6 +1144,10 @@
 
   .tile:hover .tile-garment {
     transform: translateY(-4px) scale(1.04) rotate(-1.5deg);
+  }
+
+  .tile:hover .tile-photo {
+    transform: scale(1.04);
   }
 
   .tile:hover .tile-name {
@@ -1508,6 +1535,55 @@ dialog.sheet[open]::backdrop {
   height: 66px;
 }
 
+.preview-art:has(.preview-photo) {
+  overflow: hidden;
+}
+
+.preview-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Nút thêm / đổi / bỏ ảnh */
+.photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin-top: 10px;
+}
+
+.photo-pick {
+  position: relative;
+}
+
+.photo-pick:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.photo-pick:has(input:disabled) {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.photo-remove {
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.photo-error {
+  margin-top: -12px;
+}
+
 .preview-text {
   min-width: 0;
 }
@@ -1634,6 +1710,8 @@ dialog.sheet[open]::backdrop {
 /* Chi tiết một món đồ */
 .detail-art {
   display: grid;
+  grid-template-rows: minmax(0, 1fr); /* hàng cao đúng bằng khung, để ảnh co lại vừa khung */
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   flex-shrink: 0;
   height: min(36dvh, 300px);
@@ -1643,6 +1721,18 @@ dialog.sheet[open]::backdrop {
 .detail-garment {
   width: 62%;
   height: 76%;
+}
+
+/* Ảnh chụp trong khung chi tiết: như tấm ảnh in viền trắng đặt trên nền vải */
+.detail-photo {
+  max-width: 78%;
+  max-height: 84%;
+  border: 6px solid #fffdf9;
+  border-radius: 2px;
+  background: #fffdf9;
+  box-shadow: 0 12px 28px rgb(27 20 14 / 0.22);
+  object-fit: contain;
+  transform: rotate(-1.5deg);
 }
 
 .detail-no {

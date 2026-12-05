@@ -24,22 +24,25 @@ function ItemSheet({ uid, item, number, onClose, onDelete, onToast }) {
   }, [editing])
 
   function startEdit() {
-    setDraft({ name: item.name, category: item.category, color: item.color ?? '' })
+    setDraft({ name: item.name, category: item.category, color: item.color ?? '', photo: item.photo ?? '', photoBusy: false })
   }
 
   function handleSave(event) {
     event.preventDefault() // không cho trình duyệt tải lại trang
-    const changes = {
+    if (draft.photoBusy) return
+    const next = {
       name: draft.name.trim().normalize('NFC'),
       category: draft.category,
       color: draft.color.trim().normalize('NFC'),
+      photo: draft.photo || null, // null = không có ảnh
     }
-    if (!changes.name) return
+    if (!next.name) return
 
+    // Chỉ gửi những mục thật sự thay đổi (ảnh khá nặng, không đổi thì không gửi lại)
+    const before = { ...item, color: item.color ?? '', photo: item.photo || null }
+    const changes = Object.fromEntries(Object.entries(next).filter(([key, value]) => value !== before[key]))
     setDraft(null)
-    const same =
-      changes.name === item.name && changes.category === item.category && changes.color === (item.color ?? '')
-    if (same) return
+    if (Object.keys(changes).length === 0) return
 
     // Không cần chờ: thẻ món đồ đổi ngay, Firebase lưu ngầm phía sau.
     // Nếu bị từ chối (chưa cập nhật Rules...), món đồ tự trở lại như cũ và hiện thông báo lỗi.
@@ -72,7 +75,7 @@ function ItemSheet({ uid, item, number, onClose, onDelete, onToast }) {
               <button type="button" className="btn btn-secondary" onClick={() => setDraft(null)}>
                 Hủy
               </button>
-              <button type="submit" className="btn btn-primary" disabled={!draft.name.trim()}>
+              <button type="submit" className="btn btn-primary" disabled={!draft.name.trim() || draft.photoBusy}>
                 Lưu thay đổi
               </button>
             </div>
@@ -94,7 +97,11 @@ function ItemDetail({ item, number, onClose, onEdit, onDelete }) {
     <div className="sheet-inner">
       <div className={`detail-art pat pat-${category.pattern}`}>
         {number && <span className="detail-no">No. {String(number).padStart(2, '0')}</span>}
-        <Garment className="detail-garment" category={item.category} color={color} />
+        {item.photo ? (
+          <img className="detail-photo" src={item.photo} alt={`Ảnh ${item.name}`} />
+        ) : (
+          <Garment className="detail-garment" category={item.category} color={color} />
+        )}
         <button type="button" className="icon-btn detail-close" aria-label="Đóng" onClick={onClose}>
           <CloseIcon />
         </button>

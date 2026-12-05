@@ -42,7 +42,12 @@ Khi đưa web lên mạng (Vercel), thêm tên miền mới ở **Authentication
 Mỗi khi file `firestore.rules` thay đổi, nhớ dán lại và bấm **Publish**.
 
 Dữ liệu được lưu ở `users/{mã người dùng}/items/{mã món đồ}`, mỗi món gồm:
-`name` (tên), `category` (loại), `color` (màu), `createdAt` (lúc thêm, giờ máy chủ).
+`name` (tên), `category` (loại), `color` (màu), `createdAt` (lúc thêm, giờ máy chủ)
+và `photo` (ảnh, không bắt buộc).
+
+Ảnh không dùng Firebase Storage (cần gắn thẻ). Web tự thu nhỏ ảnh ngay trên điện thoại
+(cạnh dài tối đa 560 px, khoảng 20–130 KB) rồi lưu thẳng vào món đồ trong Firestore, nên vẫn miễn phí.
+Gói miễn phí của Firestore có 1 GB, đủ cho hàng nghìn ảnh.
 Quy tắc bảo mật chỉ cho chủ tủ đồ xem, thêm, sửa, xóa đồ của mình và chặn dữ liệu sai
 (khi sửa chỉ được đổi tên, loại, màu; ngày thêm vào tủ giữ nguyên).
 
@@ -78,8 +83,8 @@ Nếu đăng nhập trong app vừa cài bị lỗi, cứ dùng web ngay trong S
 ## Tính năng
 
 - Đăng nhập bằng Google, mỗi người một tủ đồ riêng.
-- Thêm món đồ: tên, loại, màu (gõ chữ, có xem trước hình vẽ).
-- Bấm vào một món để xem chi tiết (màu, loại, ngày thêm vào tủ), **sửa** hoặc **xóa**.
+- Thêm món đồ: tên, loại, màu (gõ chữ, có xem trước hình vẽ), ảnh chụp (không bắt buộc).
+- Bấm vào một món để xem chi tiết (ảnh, màu, loại, ngày thêm vào tủ), **sửa** (kể cả đổi hoặc bỏ ảnh) hoặc **xóa**.
 - Lọc theo loại, tìm theo tên hoặc màu (không cần gõ dấu).
 - Bảng màu của tủ đồ, câu nhận xét giúp phối đồ.
 - Gợi ý một bộ phối đồ mỗi ngày từ chính tủ của bạn.
@@ -129,6 +134,7 @@ src/items.js     thêm, sửa, xóa, lấy danh sách quần áo; danh sách lo�
 src/colors.js    đọc chữ màu ("xanh navy") thành màu thật để vẽ
 src/insights.js  đếm theo loại, gom theo màu, câu nhận xét tủ đồ
 src/outfit.js    gợi ý bộ phối đồ mỗi ngày, mùa và ngày tháng tiếng Việt
+src/photo.js     thu nhỏ ảnh chụp trước khi lưu
 src/useToast.js  thông báo ngắn ở cuối màn hình
 src/App.jsx      chọn màn hình: cảnh báo cấu hình / đăng nhập / màn hình chính
 src/components/
@@ -142,7 +148,7 @@ src/components/
   ItemGrid         lưới thẻ món đồ (bấm vào thẻ để xem chi tiết)
   ItemSheet        khung chi tiết một món: xem, sửa, xóa
   AddItemSheet     khung "Thêm món đồ"
-  ItemFields       các ô tên, loại, màu và hình xem trước (dùng chung khi thêm và sửa)
+  ItemFields       các ô ảnh, tên, loại, màu và hình xem trước (dùng chung khi thêm và sửa)
   ConfirmDialog    hỏi lại trước khi xóa
   Sheet, Toast     khung nổi và thông báo dùng chung
   Garment          hình vẽ từng loại đồ và biểu tượng

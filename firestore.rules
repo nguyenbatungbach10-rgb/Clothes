@@ -11,13 +11,20 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == userId;
     }
 
-    // Một món đồ hợp lệ: đủ các mục, đúng kiểu, không quá dài
+    // Ảnh món đồ: ảnh JPEG đã thu nhỏ, lưu dạng chữ, tối đa khoảng 135 KB (xem src/photo.js)
+    function isValidPhoto(photo) {
+      return photo is string && photo.size() <= 180000
+        && photo.matches('data:image/jpeg;base64,[A-Za-z0-9+/]+=*');
+    }
+
+    // Một món đồ hợp lệ: đủ các mục, đúng kiểu, không quá dài. Ảnh thì có hoặc không.
     function isValidItem(item) {
       return item.keys().hasAll(['name', 'category', 'color', 'createdAt'])
-        && item.keys().hasOnly(['name', 'category', 'color', 'createdAt'])
+        && item.keys().hasOnly(['name', 'category', 'color', 'createdAt', 'photo'])
         && item.name is string && item.name.size() >= 1 && item.name.size() <= 80
         && item.category in ['top', 'bottom', 'dress', 'outer', 'shoes', 'accessory', 'other']
-        && item.color is string && item.color.size() <= 30;
+        && item.color is string && item.color.size() <= 30
+        && (!('photo' in item) || isValidPhoto(item.photo));
     }
 
     // Quần áo của mỗi người: users/{mã người dùng}/items/{mã món đồ}
@@ -30,7 +37,7 @@ service cloud.firestore {
         && isValidItem(request.resource.data)
         && request.resource.data.createdAt == request.time;
 
-      // Sửa: chỉ đổi tên, loại, màu; ngày thêm vào tủ giữ nguyên
+      // Sửa: đổi tên, loại, màu, ảnh; ngày thêm vào tủ giữ nguyên
       allow update: if isOwner(userId)
         && isValidItem(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt;

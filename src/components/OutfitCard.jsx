@@ -25,6 +25,17 @@ function placement(role, roles) {
   }
 }
 
+// Món có ảnh chụp: bày như một tấm ảnh in viền trắng (khung 100 × 100, nhỏ hơn hình vẽ một chút)
+function PhotoPrint({ photo }) {
+  return (
+    <g transform="translate(10 10) scale(0.8)">
+      <rect x="5" y="7" width="96" height="96" fill="#000" opacity="0.14" />
+      <rect x="2" y="2" width="96" height="96" fill="#fffdf9" />
+      <image href={photo} x="7" y="7" width="86" height="86" preserveAspectRatio="xMidYMid slice" />
+    </g>
+  )
+}
+
 // Khung "Gợi ý hôm nay": một bộ đồ phối từ chính tủ của bạn, bấm để đổi bộ khác
 function OutfitCard({ items }) {
   const [today] = useState(() => new Date())
@@ -81,12 +92,16 @@ function OutfitCard({ items }) {
                 const { x, y, s, r } = placement(p.role, roles)
                 return (
                   <g key={p.item.id} transform={`translate(${x} ${y}) rotate(${r} ${50 * s} ${50 * s}) scale(${s})`}>
-                    <GarmentShape
-                      category={p.item.category}
-                      color={p.color}
-                      patternId={`look-stripes-${i}`}
-                      shadow
-                    />
+                    {p.item.photo ? (
+                      <PhotoPrint photo={p.item.photo} />
+                    ) : (
+                      <GarmentShape
+                        category={p.item.category}
+                        color={p.color}
+                        patternId={`look-stripes-${i}`}
+                        shadow
+                      />
+                    )}
                   </g>
                 )
               })}

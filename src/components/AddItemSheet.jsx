@@ -7,7 +7,7 @@ import Sheet from './Sheet.jsx'
 // Khung "Thêm món đồ". Hình xem trước đổi theo loại và màu bạn chọn.
 // Thêm xong khung vẫn mở để nhập tiếp món khác (giữ nguyên loại vừa chọn).
 function AddItemSheet({ uid, open, onClose }) {
-  const [draft, setDraft] = useState({ name: '', category: 'top', color: '' })
+  const [draft, setDraft] = useState({ name: '', category: 'top', color: '', photo: '', photoBusy: false })
   const [error, setError] = useState('')
   const [added, setAdded] = useState('') // tên món vừa thêm
   const nameRef = useRef(null)
@@ -26,7 +26,7 @@ function AddItemSheet({ uid, open, onClose }) {
   function handleSubmit(event) {
     event.preventDefault() // không cho trình duyệt tải lại trang
     const cleanName = draft.name.trim().normalize('NFC')
-    if (!cleanName) return
+    if (!cleanName || draft.photoBusy) return
 
     setError('')
     // Không cần chờ: món đồ hiện ngay trong danh sách, Firebase lưu ngầm phía sau
@@ -34,6 +34,7 @@ function AddItemSheet({ uid, open, onClose }) {
       name: cleanName,
       category: draft.category,
       color: draft.color.trim().normalize('NFC'),
+      photo: draft.photo,
     }).catch((err) => {
       console.error(err)
       setAdded('')
@@ -41,7 +42,7 @@ function AddItemSheet({ uid, open, onClose }) {
     })
 
     setAdded(cleanName)
-    setDraft({ ...draft, name: '', color: '' }) // giữ nguyên loại vừa chọn
+    setDraft({ ...draft, name: '', color: '', photo: '' }) // giữ nguyên loại vừa chọn
     if (window.matchMedia('(pointer: fine)').matches) nameRef.current?.focus()
   }
 
@@ -79,7 +80,7 @@ function AddItemSheet({ uid, open, onClose }) {
             <button type="button" className="btn btn-secondary" onClick={handleClose}>
               Xong
             </button>
-            <button type="submit" className="btn btn-primary" disabled={!draft.name.trim()}>
+            <button type="submit" className="btn btn-primary" disabled={!draft.name.trim() || draft.photoBusy}>
               Thêm vào tủ
             </button>
           </div>

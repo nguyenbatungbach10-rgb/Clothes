@@ -3,6 +3,7 @@ import {
   addDoc,
   collection,
   deleteDoc,
+  deleteField,
   doc,
   onSnapshot,
   orderBy,
@@ -60,18 +61,23 @@ export function useItems(uid) {
   return { items, error }
 }
 
-export function addItem(uid, { name, category, color }) {
+// photo (không bắt buộc): ảnh đã thu nhỏ, xem src/photo.js
+export function addItem(uid, { name, category, color, photo }) {
   return addDoc(itemsOf(uid), {
     name,
     category,
     color,
+    ...(photo ? { photo } : {}), // không có ảnh thì không lưu mục "photo"
     createdAt: serverTimestamp(), // giờ của máy chủ, không phụ thuộc giờ điện thoại
   })
 }
 
-// Sửa tên, loại, màu của một món. Ngày thêm vào tủ (createdAt) giữ nguyên.
-export function updateItem(uid, itemId, { name, category, color }) {
-  return updateDoc(doc(itemsOf(uid), itemId), { name, category, color })
+// Sửa một món. changes chỉ cần có những mục muốn đổi (tên, loại, màu, ảnh).
+// photo: null nghĩa là bỏ ảnh. Ngày thêm vào tủ (createdAt) giữ nguyên.
+export function updateItem(uid, itemId, changes) {
+  const data = { ...changes }
+  if ('photo' in data && !data.photo) data.photo = deleteField()
+  return updateDoc(doc(itemsOf(uid), itemId), data)
 }
 
 export function deleteItem(uid, itemId) {

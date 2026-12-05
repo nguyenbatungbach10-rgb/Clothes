@@ -10,8 +10,10 @@ import {
   query,
   serverTimestamp,
   updateDoc,
+  writeBatch,
 } from 'firebase/firestore'
 import { db } from './firebase.js'
+import { wearChange } from './wear.js'
 
 // Các loại đồ. "id" được lưu vào Firestore, "label" để hiện lên màn hình,
 // "pattern" là họa tiết vải làm nền cho thẻ món đồ (xem src/patterns.css).
@@ -78,6 +80,14 @@ export function updateItem(uid, itemId, changes) {
   const data = { ...changes }
   if ('photo' in data && !data.photo) data.photo = deleteField()
   return updateDoc(doc(itemsOf(uid), itemId), data)
+}
+
+// Đánh dấu (worn = true) hoặc bỏ đánh dấu (worn = false) đã mặc một hoặc nhiều món trong ngày "day".
+// Ghi tất cả cùng lúc: hoặc lưu hết, hoặc không lưu món nào.
+export function setWorn(uid, items, day, worn) {
+  const batch = writeBatch(db)
+  for (const item of items) batch.update(doc(itemsOf(uid), item.id), wearChange(item, day, worn))
+  return batch.commit()
 }
 
 export function deleteItem(uid, itemId) {

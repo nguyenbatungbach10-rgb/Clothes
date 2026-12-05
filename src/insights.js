@@ -1,4 +1,5 @@
 import { parseColor } from './colors.js'
+import { daysAgo, lastWornDay, wornDaysOf } from './wear.js'
 
 // Tính số liệu tổng quan của tủ đồ: đếm theo loại, gom theo màu, và một nhận xét ngắn.
 
@@ -48,12 +49,23 @@ export function summarize(items) {
     })
     .sort((a, b) => b.count - a.count)
 
-  return { total: items.length, byCategory, colors, noColor, neutral, colored }
+  return { total: items.length, byCategory, colors, noColor, neutral, colored, idle: idleItems(items) }
+}
+
+// Những món chưa mặc trong 30 ngày qua. Chỉ tính khi bạn đã ghi "Mặc hôm nay" được ít nhất 2 tuần,
+// để không nhắc nhầm lúc mới bắt đầu dùng tính năng này.
+function idleItems(items) {
+  const firstDay = items
+    .flatMap(wornDaysOf)
+    .reduce((a, b) => (a && a < b ? a : b), null)
+  if (!firstDay || firstDay > daysAgo(14)) return []
+  const since = daysAgo(30)
+  return items.filter((item) => (lastWornDay(item) ?? '') < since)
 }
 
 // Một câu nhận xét giúp phối đồ. Trả về null nếu chưa đủ đồ để nói gì có ích.
 export function insightOf(summary) {
-  const { total, byCategory, colors, neutral, colored } = summary
+  const { total, byCategory, colors, neutral, colored, idle } = summary
   if (total < 3) return null
 
   const tops = (byCategory.top ?? 0) + (byCategory.outer ?? 0)
@@ -68,6 +80,12 @@ export function insightOf(summary) {
   }
   if (shoes === 0 && total >= 6) {
     return 'Tủ đồ chưa có đôi giày nào. Thêm giày để sau này phối trọn bộ.'
+  }
+  if (idle.length === 1) {
+    return `“${idle[0].name}” chưa được mặc trong 30 ngày qua. Thử phối vào tuần này nhé.`
+  }
+  if (idle.length > 1) {
+    return `${idle.length} món chưa được mặc trong 30 ngày qua, như “${idle[0].name}”. Thử phối vào tuần này nhé.`
   }
   if (colored >= 4) {
     const share = neutral / colored

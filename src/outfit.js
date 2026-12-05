@@ -1,4 +1,5 @@
 import { parseColor } from './colors.js'
+import { daysAgo, wornDaysOf } from './wear.js'
 
 // Lịch thời trang và gợi ý phối đồ. Mọi thứ tính trên máy, không lưu gì thêm vào Firestore.
 
@@ -48,6 +49,19 @@ function harmony(colors) {
   return score
 }
 
+// Món vừa mặc hôm qua hoặc hôm kia thì bớt điểm, để mỗi ngày mặc khác đi.
+// (Không tính hôm nay: vừa bấm "Mặc bộ này" thì bộ gợi ý vẫn giữ nguyên.)
+// Áo khoác, giày, túi hay mặc lại nhiều ngày liền nên chỉ bớt ít.
+function recentPenalty(pieces, date) {
+  const recent = [daysAgo(1, date), daysAgo(2, date)]
+  let penalty = 0
+  for (const p of pieces) {
+    if (!wornDaysOf(p.item).some((d) => recent.includes(d))) continue
+    penalty += ['top', 'bottom', 'dress'].includes(p.role) ? 1.5 : 0.4
+  }
+  return penalty
+}
+
 function noteOf(pieces) {
   const loud = pieces.filter((p) => p.color && !p.color.neutral)
   if (loud.length === 0) return 'Toàn tông trung tính: thanh lịch và dễ mặc cả ngày.'
@@ -94,7 +108,7 @@ export function suggestOutfit(items, { date = new Date(), attempt = 0 } = {}) {
     if (bags.length > 0 && rand() < 0.7) pieces.push({ role: 'accessory', item: pick(bags) })
 
     for (const p of pieces) p.color = parseColor(p.item.color)
-    const score = harmony(pieces.map((p) => p.color)) + rand() * 0.9
+    const score = harmony(pieces.map((p) => p.color)) - recentPenalty(pieces, date) + rand() * 0.9
     if (!best || score > best.score) best = { pieces, score }
   }
 

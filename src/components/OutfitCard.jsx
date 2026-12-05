@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
 import { swatchBackground } from '../colors.js'
-import { getCategory } from '../items.js'
+import { dbErrorMessage, getCategory, setWorn } from '../items.js'
 import { formatDay, suggestOutfit } from '../outfit.js'
+import { dayKey, wornOn } from '../wear.js'
 import ClosetArt from './ClosetArt.jsx'
 import { GarmentShape } from './Garment.jsx'
-import { ShuffleIcon } from './Icons.jsx'
+import { CheckIcon, HangerIcon, ShuffleIcon } from './Icons.jsx'
 
 // Vị trí từng món khi bày trên mặt phẳng (khung 480 × 380), hơi nghiêng như ảnh flat-lay
 function placement(role, roles) {
@@ -37,7 +38,7 @@ function PhotoPrint({ photo }) {
 }
 
 // Khung "Gợi ý hôm nay": một bộ đồ phối từ chính tủ của bạn, bấm để đổi bộ khác
-function OutfitCard({ items }) {
+function OutfitCard({ uid, items, onToast }) {
   const [today] = useState(() => new Date())
   const [attempt, setAttempt] = useState(0)
   const outfit = useMemo(
@@ -57,6 +58,25 @@ function OutfitCard({ items }) {
   }
 
   const roles = outfit?.pieces.map((p) => p.role) ?? []
+
+  // Đã bấm "Mặc bộ này" hôm nay chưa (tất cả các món trong bộ đều đã ghi là mặc hôm nay)
+  const todayKey = dayKey(today)
+  const wornAll = Boolean(outfit?.pieces.every((p) => wornOn(p.item, todayKey)))
+
+  // Bấm lần nữa thì bỏ đánh dấu
+  function toggleWear() {
+    const worn = !wornAll
+    onToast(worn ? 'Đã ghi lại: hôm nay mặc bộ này' : 'Đã bỏ đánh dấu bộ này')
+    setWorn(
+      uid,
+      outfit.pieces.map((p) => p.item),
+      todayKey,
+      worn,
+    ).catch((err) => {
+      console.error(err)
+      onToast(dbErrorMessage(err), 'error')
+    })
+  }
 
   return (
     <article className="look" aria-labelledby="look-title">
@@ -130,6 +150,10 @@ function OutfitCard({ items }) {
             ))}
           </ul>
           <p className="look-note">{outfit.note}</p>
+          <button type="button" className="wear-toggle look-wear" aria-pressed={wornAll} onClick={toggleWear}>
+            {wornAll ? <CheckIcon size={18} /> : <HangerIcon size={18} />}
+            {wornAll ? 'Đã mặc bộ này hôm nay' : 'Mặc bộ này hôm nay'}
+          </button>
         </>
       )}
     </article>

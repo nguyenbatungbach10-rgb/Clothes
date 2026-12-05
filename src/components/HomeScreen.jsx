@@ -138,7 +138,14 @@ function HomeScreen({ user }) {
       <TopBar user={user} onAdd={openAdd} />
 
       <main>
-        <Hero items={items} summary={summary} insight={insight} failed={Boolean(error)} />
+        <Hero
+          uid={uid}
+          items={items}
+          summary={summary}
+          insight={insight}
+          failed={Boolean(error)}
+          onToast={showToast}
+        />
         <TapeMeasure className="tape-divider" />
 
         <div className="page">

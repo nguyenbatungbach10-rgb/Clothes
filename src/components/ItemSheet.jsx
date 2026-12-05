@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { parseColor, swatchBackground } from '../colors.js'
-import { dbErrorMessage, getCategory, updateItem } from '../items.js'
+import { dbErrorMessage, getCategory, setWorn, updateItem } from '../items.js'
+import { dayKey, wearSummary, wornOn } from '../wear.js'
 import { Garment } from './Garment.jsx'
-import { CloseIcon, EditIcon, TrashIcon } from './Icons.jsx'
+import { CheckIcon, CloseIcon, EditIcon, HangerIcon, TrashIcon } from './Icons.jsx'
 import ItemFields from './ItemFields.jsx'
 import Sheet from './Sheet.jsx'
 
@@ -53,9 +54,29 @@ function ItemSheet({ uid, item, number, onClose, onDelete, onToast }) {
     })
   }
 
+  // Đánh dấu / bỏ đánh dấu "hôm nay mặc món này"
+  function toggleWorn() {
+    const today = dayKey()
+    const worn = !wornOn(item, today)
+    onToast(worn ? `Đã ghi lại: hôm nay mặc “${item.name}”` : 'Đã bỏ đánh dấu')
+    setWorn(uid, [item], today, worn).catch((err) => {
+      console.error(err)
+      onToast(dbErrorMessage(err), 'error')
+    })
+  }
+
   return (
     <Sheet open={Boolean(item)} onClose={onClose} labelledBy="item-title" className="item-sheet">
-      {item && !editing && <ItemDetail item={item} number={number} onClose={onClose} onEdit={startEdit} onDelete={onDelete} />}
+      {item && !editing && (
+        <ItemDetail
+          item={item}
+          number={number}
+          onClose={onClose}
+          onEdit={startEdit}
+          onDelete={onDelete}
+          onToggleWorn={toggleWorn}
+        />
+      )}
 
       {item && editing && (
         <form className="sheet-inner" onSubmit={handleSave} noValidate>
@@ -87,9 +108,11 @@ function ItemSheet({ uid, item, number, onClose, onDelete, onToast }) {
 }
 
 // Phần xem: ảnh lớn trên nền họa tiết vải, tên, màu, loại, ngày thêm vào tủ
-function ItemDetail({ item, number, onClose, onEdit, onDelete }) {
+function ItemDetail({ item, number, onClose, onEdit, onDelete, onToggleWorn }) {
   const category = getCategory(item.category)
   const color = parseColor(item.color)
+  const today = dayKey()
+  const wornToday = wornOn(item, today)
   // Món vừa thêm, máy chủ chưa kịp ghi giờ thì createdAt còn trống
   const added = item.createdAt?.toDate?.()
 
@@ -140,7 +163,17 @@ function ItemDetail({ item, number, onClose, onEdit, onDelete }) {
             <dt>Thêm vào tủ</dt>
             <dd>{added ? formatDate(added) : 'Vừa xong'}</dd>
           </div>
+          <div>
+            <dt>Đã mặc</dt>
+            <dd>{wearSummary(item, today)}</dd>
+          </div>
         </dl>
+
+        {/* Bấm lần nữa thì bỏ đánh dấu */}
+        <button type="button" className="wear-toggle" aria-pressed={wornToday} onClick={onToggleWorn}>
+          {wornToday ? <CheckIcon size={18} /> : <HangerIcon size={18} />}
+          {wornToday ? 'Đã mặc hôm nay' : 'Hôm nay mặc món này'}
+        </button>
       </div>
 
       <div className="sheet-foot">

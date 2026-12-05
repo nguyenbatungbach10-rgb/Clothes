@@ -1,5 +1,6 @@
 import { parseColor, swatchBackground } from '../colors.js'
 import { getCategory } from '../items.js'
+import { dayKey, wornOn } from '../wear.js'
 import { Garment } from './Garment.jsx'
 
 // Lưới các món đồ, như trang sản phẩm của cửa hàng thời trang.
@@ -29,6 +30,7 @@ function ItemTile({ item, number, onOpen }) {
           <Garment className="tile-garment" category={item.category} color={color} />
         )}
         {number && <span className="tile-no">No. {String(number).padStart(2, '0')}</span>}
+        {wornOn(item, dayKey()) && <span className="tile-worn">Mặc hôm nay</span>}
       </div>
       {/* Nút trong suốt phủ cả thẻ: bấm vào đâu trên thẻ cũng mở chi tiết */}
       <button

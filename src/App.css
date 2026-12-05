@@ -754,6 +754,42 @@
   color: var(--ink-2);
 }
 
+/* Nút "Mặc hôm nay": viền mảnh, bấm rồi thì nền vàng bơ có dấu tích */
+.wear-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+.wear-toggle:active {
+  transform: scale(0.99);
+}
+
+.wear-toggle[aria-pressed='true'] {
+  border-style: solid;
+  border-color: transparent;
+  background: var(--butter);
+  color: #2b221c;
+}
+
+.look-wear {
+  margin-top: 14px;
+}
+
 /* ===== Thước dây vắt chéo giữa khối nâu và phần dưới ===== */
 .tape {
   position: relative;
@@ -1078,6 +1114,21 @@
   background: color-mix(in srgb, var(--surface) 88%, transparent);
 }
 
+/* Nhãn nhỏ trên thẻ: món đã mặc hôm nay */
+.tile-worn {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--butter);
+  color: #2b221c;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 /* Nút trong suốt phủ cả thẻ (bấm để xem chi tiết) */
 .tile-hit {
   position: absolute;
@@ -1165,7 +1216,8 @@
   }
 
   .menu-item:hover,
-  .look-shuffle:hover {
+  .look-shuffle:hover,
+  .wear-toggle[aria-pressed='false']:hover {
     background: var(--studio);
   }
 }

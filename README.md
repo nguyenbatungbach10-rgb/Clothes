@@ -43,7 +43,8 @@ Mỗi khi file `firestore.rules` thay đổi, nhớ dán lại và bấm **Publi
 
 Dữ liệu được lưu ở `users/{mã người dùng}/items/{mã món đồ}`, mỗi món gồm:
 `name` (tên), `category` (loại), `color` (màu), `createdAt` (lúc thêm, giờ máy chủ)
-và `photo` (ảnh, không bắt buộc).
+và các mục không bắt buộc: `photo` (ảnh), `wornCount` (số lần đã mặc),
+`wornDays` (tối đa 30 ngày mặc gần nhất, dạng `"2026-12-05"`).
 
 Ảnh không dùng Firebase Storage (cần gắn thẻ). Web tự thu nhỏ ảnh ngay trên điện thoại
 (cạnh dài tối đa 560 px, khoảng 20–130 KB) rồi lưu thẳng vào món đồ trong Firestore, nên vẫn miễn phí.
@@ -87,7 +88,10 @@ Nếu đăng nhập trong app vừa cài bị lỗi, cứ dùng web ngay trong S
 - Bấm vào một món để xem chi tiết (ảnh, màu, loại, ngày thêm vào tủ), **sửa** (kể cả đổi hoặc bỏ ảnh) hoặc **xóa**.
 - Lọc theo loại, tìm theo tên hoặc màu (không cần gõ dấu).
 - Bảng màu của tủ đồ, câu nhận xét giúp phối đồ.
-- Gợi ý một bộ phối đồ mỗi ngày từ chính tủ của bạn.
+- Gợi ý một bộ phối đồ mỗi ngày từ chính tủ của bạn, tránh những món vừa mặc hôm qua, hôm kia.
+- **Mặc hôm nay**: bấm "Mặc bộ này hôm nay" ở thẻ gợi ý, hoặc "Hôm nay mặc món này" trong khung chi tiết.
+  Web nhớ số lần mặc và ngày mặc gần nhất. Sau khoảng 2 tuần ghi lại, phần ghi chú sẽ nhắc những món
+  chưa mặc trong 30 ngày qua.
 
 ## Các lệnh
 
@@ -135,6 +139,7 @@ src/colors.js    đọc chữ màu ("xanh navy") thành màu thật để vẽ
 src/insights.js  đếm theo loại, gom theo màu, câu nhận xét tủ đồ
 src/outfit.js    gợi ý bộ phối đồ mỗi ngày, mùa và ngày tháng tiếng Việt
 src/photo.js     thu nhỏ ảnh chụp trước khi lưu
+src/wear.js      ghi lại ngày mặc từng món (Mặc hôm nay)
 src/useToast.js  thông báo ngắn ở cuối màn hình
 src/App.jsx      chọn màn hình: cảnh báo cấu hình / đăng nhập / màn hình chính
 src/components/

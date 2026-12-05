@@ -17,14 +17,22 @@ service cloud.firestore {
         && photo.matches('data:image/jpeg;base64,[A-Za-z0-9+/]+=*');
     }
 
-    // Một món đồ hợp lệ: đủ các mục, đúng kiểu, không quá dài. Ảnh thì có hoặc không.
+    // Lịch sử mặc (xem src/wear.js): tổng số lần, và tối đa 30 ngày mặc gần nhất
+    function isValidWear(item) {
+      return (!('wornCount' in item) || (item.wornCount is int && item.wornCount >= 0 && item.wornCount <= 100000))
+        && (!('wornDays' in item) || (item.wornDays is list && item.wornDays.size() <= 30));
+    }
+
+    // Một món đồ hợp lệ: đủ các mục, đúng kiểu, không quá dài.
+    // Ảnh và lịch sử mặc thì có hoặc không.
     function isValidItem(item) {
       return item.keys().hasAll(['name', 'category', 'color', 'createdAt'])
-        && item.keys().hasOnly(['name', 'category', 'color', 'createdAt', 'photo'])
+        && item.keys().hasOnly(['name', 'category', 'color', 'createdAt', 'photo', 'wornCount', 'wornDays'])
         && item.name is string && item.name.size() >= 1 && item.name.size() <= 80
         && item.category in ['top', 'bottom', 'dress', 'outer', 'shoes', 'accessory', 'other']
         && item.color is string && item.color.size() <= 30
-        && (!('photo' in item) || isValidPhoto(item.photo));
+        && (!('photo' in item) || isValidPhoto(item.photo))
+        && isValidWear(item);
     }
 
     // Quần áo của mỗi người: users/{mã người dùng}/items/{mã món đồ}
@@ -37,7 +45,7 @@ service cloud.firestore {
         && isValidItem(request.resource.data)
         && request.resource.data.createdAt == request.time;
 
-      // Sửa: đổi tên, loại, màu, ảnh; ngày thêm vào tủ giữ nguyên
+      // Sửa: đổi tên, loại, màu, ảnh, lịch sử mặc; ngày thêm vào tủ giữ nguyên
       allow update: if isOwner(userId)
         && isValidItem(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt;

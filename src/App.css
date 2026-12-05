@@ -1212,6 +1212,55 @@
   text-align: center;
 }
 
+/* Phối theo ảnh mẫu: ảnh mẫu bên trái, bộ đồ đang phối bên phải */
+.builder-stage.has-ref {
+  height: min(40dvh, 320px);
+}
+
+.builder-ref {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 6px;
+  width: 40%;
+  margin: 0;
+  padding: 12px 10px 8px;
+  border-right: 1px dashed var(--line-strong);
+}
+
+.builder-ref img {
+  max-width: 100%;
+  max-height: 100%;
+  align-self: center;
+  border: 4px solid #fffdf9;
+  border-radius: 2px;
+  background: #fffdf9;
+  box-shadow: 0 8px 18px rgb(27 20 14 / 0.2);
+  object-fit: contain;
+}
+
+.builder-ref figcaption {
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.has-ref .builder-svg {
+  left: calc(40% + 8px);
+  width: calc(60% - 16px);
+}
+
+.has-ref .builder-hint {
+  left: 40%;
+  font-size: 15px;
+}
+
 .builder-summary {
   margin-top: -6px;
   color: var(--ink-2);
@@ -1495,6 +1544,284 @@
     padding: 4px 0 0;
     overflow: visible;
   }
+}
+
+/* ===== Bảng cảm hứng: ảnh mẫu của bạn ===== */
+.mood {
+  display: grid;
+  gap: 14px;
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.mood-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mood-title {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.mood-count {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+/* 3 bước hướng dẫn khi chưa có ảnh nào */
+.mood-steps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.mood-steps li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.45;
+  counter-increment: step;
+}
+
+.mood-steps li::before {
+  content: counter(step);
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--butter);
+  color: #2b221c;
+  font-family: var(--serif);
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 600;
+}
+
+/* Ảnh xếp so le như bảng ghim ảnh (giống Pinterest) */
+.mood-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  column-width: 150px;
+  column-gap: 12px;
+}
+
+.mood-grid > li {
+  margin-bottom: 12px;
+  break-inside: avoid;
+}
+
+/* Chưa có ảnh nào: ô "Lưu ảnh mẫu" trải hết bề ngang */
+.mood-grid:has(> li:only-child) {
+  columns: 1;
+}
+
+.mood-grid > li:only-child .mood-add {
+  aspect-ratio: auto;
+  min-height: 150px;
+}
+
+.mood-add {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  aspect-ratio: 3 / 4;
+  padding: 14px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: 12px;
+  color: var(--accent);
+  text-align: center;
+  cursor: pointer;
+}
+
+.mood-add:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mood-add:has(input:disabled) {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.mood-add-label {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.mood-add-hint {
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* Mỗi ảnh như tấm ảnh in viền trắng, dán băng keo giấy ở trên */
+.mood-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 5px;
+  border: 0;
+  border-radius: 3px;
+  background: #fffdf9;
+  box-shadow:
+    0 0 0 1px rgb(43 34 28 / 0.06),
+    0 8px 18px rgb(43 34 28 / 0.12);
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.mood-grid > li:nth-child(odd) .mood-tile {
+  transform: rotate(-0.8deg);
+}
+
+.mood-grid > li:nth-child(3n) .mood-tile {
+  transform: rotate(1deg);
+}
+
+.mood-tile::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  z-index: 1;
+  width: 46px;
+  height: 16px;
+  background: color-mix(in srgb, var(--butter) 75%, transparent);
+  box-shadow: 0 1px 2px rgb(43 34 28 / 0.1);
+  transform: translateX(-50%) rotate(-3deg);
+}
+
+.mood-tile img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1px;
+}
+
+.mood-badge {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.mood-more {
+  justify-self: start;
+}
+
+/* Khung xem một ảnh mẫu */
+.inspo-art {
+  height: min(50dvh, 440px);
+}
+
+.inspo-photo {
+  max-width: 88%;
+  max-height: 90%;
+}
+
+.inspo-title {
+  margin-top: 6px;
+  font-family: var(--serif);
+  font-size: clamp(28px, 7.5vw, 36px);
+  font-weight: 500;
+  line-height: 1.12;
+}
+
+.inspo-date {
+  margin-top: 4px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.inspo-note-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.inspo-note-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.inspo-note-row .btn {
+  flex-shrink: 0;
+  min-height: 48px;
+}
+
+.inspo-look {
+  display: grid;
+  gap: 10px;
+}
+
+.inspo-stage {
+  position: relative;
+  aspect-ratio: 480 / 380;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.inspo-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.inspo-look .lookbook-names {
+  margin: 0;
+}
+
+.inspo-look-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.inspo-look-actions .wear-toggle {
+  flex: 1 1 190px;
+  width: auto;
+}
+
+.inspo-look-actions .btn {
+  flex: 1 1 auto;
+  min-height: 48px;
+}
+
+.inspo-hint {
+  padding: 14px 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--ink-2);
+  font-family: var(--serif);
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.5;
 }
 
 /* Khung sửa nhật ký: không có ảnh bộ đồ ở trên nên trả lại khoảng trống phía trên */
@@ -2097,6 +2424,14 @@
     text-decoration-color: currentColor;
   }
 
+  .mood-grid > li .mood-tile:hover {
+    transform: translateY(-3px) rotate(0deg);
+  }
+
+  .mood-add:hover {
+    border-color: var(--accent);
+  }
+
   .style-with:hover {
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -2449,6 +2784,14 @@ dialog.sheet[open]::backdrop {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 10px;
+}
+
+/* Điện thoại hẹp: chữ dài trong nút được xuống dòng thay vì tràn ra ngoài */
+.sheet-actions .btn {
+  padding: 6px 14px;
+  line-height: 1.25;
+  text-align: center;
+  white-space: normal;
 }
 
 /* Xem trước món đồ đang thêm */

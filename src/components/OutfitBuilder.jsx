@@ -4,14 +4,16 @@ import { dbErrorMessage, setWorn } from '../items.js'
 import { MAX_LOOK_ITEMS, lookKey, saveLook, sortForLook } from '../looks.js'
 import { dayKey } from '../wear.js'
 import FlatLay from './FlatLay.jsx'
-import { CloseIcon, HangerIcon, HeartIcon } from './Icons.jsx'
+import { CheckIcon, CloseIcon, HangerIcon, HeartIcon } from './Icons.jsx'
 import ItemPicker from './ItemPicker.jsx'
 import Sheet from './Sheet.jsx'
 
 // Khung "Tự phối đồ": chọn mỗi loại một món, xem cả bộ bày ra phía trên,
 // rồi lưu vào lookbook hoặc ghi là mặc hôm nay.
 // initialIds: các món chọn sẵn (ví dụ bấm "Phối đồ với món này" trong khung chi tiết).
-function OutfitBuilder({ uid, items, looks, open, initialIds = [], onClose, onToast }) {
+// reference: ảnh mẫu để phối theo (từ bảng cảm hứng), hiện ngay cạnh bộ đồ để so.
+//   Khi có ảnh mẫu, nút chính là "Lưu bộ theo ảnh": onSaveReference(các mã món).
+function OutfitBuilder({ uid, items, looks, open, initialIds = [], reference, onSaveReference, onClose, onToast }) {
   const [picked, setPicked] = useState(initialIds)
   const [notice, setNotice] = useState('')
 
@@ -48,6 +50,12 @@ function OutfitBuilder({ uid, items, looks, open, initialIds = [], onClose, onTo
     })
   }
 
+  function saveReference() {
+    onToast('Đã lưu bộ phối theo ảnh mẫu')
+    onClose()
+    onSaveReference(ids)
+  }
+
   function wearToday() {
     onToast('Đã ghi lại: hôm nay mặc bộ này')
     onClose()
@@ -61,7 +69,7 @@ function OutfitBuilder({ uid, items, looks, open, initialIds = [], onClose, onTo
     <Sheet open={open} onClose={onClose} labelledBy="builder-title" className="builder-sheet">
       <div className="sheet-inner">
         <div className="sheet-head">
-          <h2 id="builder-title">Tự phối đồ</h2>
+          <h2 id="builder-title">{reference ? 'Phối theo ảnh mẫu' : 'Tự phối đồ'}</h2>
           <button type="button" className="icon-btn" aria-label="Đóng" onClick={onClose}>
             <CloseIcon />
           </button>
@@ -69,11 +77,19 @@ function OutfitBuilder({ uid, items, looks, open, initialIds = [], onClose, onTo
 
         <div className="sheet-body builder-body">
           {/* Bộ đồ đang phối, luôn nằm trên cùng khi cuộn xuống chọn món */}
-          <div className="builder-stage linen">
+          <div className={reference ? 'builder-stage linen has-ref' : 'builder-stage linen'}>
+            {reference && (
+              <figure className="builder-ref">
+                <img src={reference} alt="Ảnh mẫu" />
+                <figcaption>Ảnh mẫu</figcaption>
+              </figure>
+            )}
             {pieces.length > 0 ? (
               <FlatLay className="builder-svg" pieces={pieces} />
             ) : (
-              <p className="builder-hint">Chọn món bên dưới, bộ đồ sẽ hiện ra ở đây.</p>
+              <p className="builder-hint">
+                {reference ? 'Chọn món giống ảnh mẫu ở bên dưới.' : 'Chọn món bên dưới, bộ đồ sẽ hiện ra ở đây.'}
+              </p>
             )}
           </div>
           <p className="builder-summary" aria-live="polite">
@@ -94,15 +110,22 @@ function OutfitBuilder({ uid, items, looks, open, initialIds = [], onClose, onTo
               <HangerIcon size={18} />
               Mặc hôm nay
             </button>
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={ids.length === 0 || Boolean(savedLook) || looks === null}
-              onClick={save}
-            >
-              <HeartIcon size={18} />
-              {savedLook ? 'Đã có trong lookbook' : 'Lưu vào lookbook'}
-            </button>
+            {reference ? (
+              <button type="button" className="btn btn-primary" disabled={ids.length === 0} onClick={saveReference}>
+                <CheckIcon size={18} />
+                Lưu bộ theo ảnh
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={ids.length === 0 || Boolean(savedLook) || looks === null}
+                onClick={save}
+              >
+                <HeartIcon size={18} />
+                {savedLook ? 'Đã có trong lookbook' : 'Lưu vào lookbook'}
+              </button>
+            )}
           </div>
         </div>
       </div>

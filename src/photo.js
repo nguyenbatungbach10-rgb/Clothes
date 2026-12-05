@@ -17,13 +17,14 @@ function loadImage(url) {
 }
 
 // Đọc file ảnh người dùng chọn, trả về ảnh JPEG đã thu nhỏ: "data:image/jpeg;base64,..."
-export async function photoFromFile(file) {
+// maxSide: cạnh dài nhất sau khi thu nhỏ (ảnh mẫu chụp màn hình cần to hơn ảnh món đồ một chút)
+export async function photoFromFile(file, maxSide = MAX_SIDE) {
   if (!file.type.startsWith('image/')) throw new Error('not-image')
 
   const url = URL.createObjectURL(file)
   try {
     const img = await loadImage(url) // trình duyệt tự xoay ảnh đúng chiều theo thông tin trong ảnh
-    const scale = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight))
+    const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight))
     const width = Math.max(1, Math.round(img.naturalWidth * scale))
     const height = Math.max(1, Math.round(img.naturalHeight * scale))
 

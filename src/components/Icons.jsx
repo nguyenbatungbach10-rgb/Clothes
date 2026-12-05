@@ -230,6 +230,18 @@ export function ExternalIcon(props) {
   )
 }
 
+// Khung ảnh có dấu cộng: lưu ảnh mẫu
+export function ImagePlusIcon(props) {
+  return (
+    <Icon {...props}>
+      <path d="M20 11v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h7" />
+      <path d="m4 17 4.5-4.5a1.5 1.5 0 0 1 2.1 0L16 18" />
+      <path d="m14 15 1.5-1.5a1.5 1.5 0 0 1 2.1 0L20 16" />
+      <path d="M18 2v6M15 5h6" />
+    </Icon>
+  )
+}
+
 // Ghim vị trí trên bản đồ
 export function PinIcon(props) {
   return (

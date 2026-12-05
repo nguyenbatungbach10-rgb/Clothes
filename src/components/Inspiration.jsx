@@ -10,8 +10,9 @@ const FILTERS = [
   { id: 'missing', label: 'Còn thiếu' },
 ]
 
-// Mục "Cảm hứng": các công thức phối đồ để bắt chước, tự khớp với tủ đồ của bạn
-function Inspiration({ items, onTry }) {
+// Mục "Cảm hứng": các công thức phối đồ để bắt chước, tự khớp với tủ đồ của bạn.
+// children: phần hiện ở cuối mục (bảng ảnh mẫu của bạn).
+function Inspiration({ items, onTry, children }) {
   const [filter, setFilter] = useState('all')
 
   // Công thức đủ đồ lên trước, rồi tới công thức thiếu ít món
@@ -66,6 +67,7 @@ function Inspiration({ items, onTry }) {
           ))}
         </ul>
       )}
+      {children}
     </section>
   )
 }

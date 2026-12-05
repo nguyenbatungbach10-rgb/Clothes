@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { plain } from '../colors.js'
 import { insightOf, summarize } from '../insights.js'
 import { dbErrorMessage, deleteItem, getCategory, useItems } from '../items.js'
+import { addInspiration, deleteInspiration, setInspirationItems, useInspirations } from '../inspirations.js'
 import { useLooks } from '../looks.js'
 import { seasonOf } from '../outfit.js'
 import { useOnline } from '../useOnline.js'
@@ -15,10 +16,12 @@ import Diary from './Diary.jsx'
 import { Collections, SearchBox } from './FilterBar.jsx'
 import Hero from './Hero.jsx'
 import Inspiration from './Inspiration.jsx'
+import InspirationSheet from './InspirationSheet.jsx'
 import { AlertIcon, PlusIcon } from './Icons.jsx'
 import ItemGrid, { GridSkeleton } from './ItemGrid.jsx'
 import ItemSheet from './ItemSheet.jsx'
 import Lookbook from './Lookbook.jsx'
+import Moodboard from './Moodboard.jsx'
 import OutfitBuilder from './OutfitBuilder.jsx'
 import SwatchBook from './SwatchBook.jsx'
 import Toast from './Toast.jsx'
@@ -34,12 +37,14 @@ function HomeScreen({ user }) {
   const uid = user.uid
   const { items, error } = useItems(uid)
   const { looks, error: looksError } = useLooks(uid)
+  const { inspirations, error: inspirationsError } = useInspirations(uid)
   const [filter, setFilter] = useState('all') // loại đang lọc
   const [search, setSearch] = useState('')
   const [adding, setAdding] = useState(false) // đang mở khung "Thêm món đồ"
   const [openId, setOpenId] = useState(null) // món đang xem chi tiết
   const [toDelete, setToDelete] = useState(null) // món đang hỏi xóa
-  const [builder, setBuilder] = useState(null) // khung "Tự phối đồ": null = đóng, { key, ids } = đang mở
+  const [builder, setBuilder] = useState(null) // khung "Tự phối đồ": null = đóng, { key, ids, reference? } = đang mở
+  const [inspirationId, setInspirationId] = useState(null) // ảnh mẫu đang xem
   const [logging, setLogging] = useState(null) // khung sửa nhật ký: null = đóng, { key, day } = đang mở
   const [toast, showToast] = useToast()
   const online = useOnline()
@@ -57,6 +62,9 @@ function HomeScreen({ user }) {
   // Món đang mở lấy thẳng từ danh sách, nên sửa xong khung chi tiết đổi theo ngay.
   // Món bị xóa (kể cả từ thiết bị khác) thì khung tự đóng.
   const openItem = items?.find((item) => item.id === openId) ?? null
+
+  // Ảnh mẫu đang mở: bị xóa (hoặc lưu không được) thì khung tự đóng
+  const openInspiration = inspirations?.find((inspiration) => inspiration.id === inspirationId) ?? null
 
   // Loại đang lọc không còn món nào (ví dụ vừa xóa hết) thì quay về "Tất cả"
   const activeFilter = summary?.byCategory[filter] ? filter : 'all'
@@ -98,6 +106,45 @@ function HomeScreen({ user }) {
   function styleWith(item) {
     setOpenId(null)
     openBuilder([item.id])
+  }
+
+  // Vừa chọn xong ảnh mẫu: lưu lại và mở luôn khung xem ảnh đó
+  function addPhoto(photo) {
+    const { id, done } = addInspiration(uid, photo)
+    setInspirationId(id)
+    showToast('Đã lưu ảnh mẫu')
+    done.catch((err) => {
+      console.error(err)
+      showToast(dbErrorMessage(err), 'error')
+    })
+  }
+
+  // "Phối theo ảnh này": mở Tự phối với ảnh mẫu bên cạnh, chọn sẵn bộ đã phối lần trước (nếu có)
+  function matchInspiration(inspiration) {
+    setInspirationId(null)
+    setBuilder({
+      key: `builder-${Date.now()}`,
+      ids: Array.isArray(inspiration.itemIds) ? inspiration.itemIds : [],
+      reference: { id: inspiration.id, photo: inspiration.photo },
+    })
+  }
+
+  // Lưu bộ phối theo ảnh rồi mở lại khung ảnh mẫu để xem kết quả
+  function saveReference(id, ids) {
+    setInspirationId(id)
+    setInspirationItems(uid, id, ids).catch((err) => {
+      console.error(err)
+      showToast(dbErrorMessage(err), 'error')
+    })
+  }
+
+  function removeInspiration(inspiration) {
+    setInspirationId(null)
+    showToast('Đã xóa ảnh mẫu')
+    deleteInspiration(uid, inspiration.id).catch((err) => {
+      console.error(err)
+      showToast(dbErrorMessage(err), 'error')
+    })
   }
 
   function resetFilters() {
@@ -181,7 +228,14 @@ function HomeScreen({ user }) {
             onBuild={() => openBuilder()}
             onToast={showToast}
           />
-          <Inspiration items={items} onTry={(ids) => openBuilder(ids)} />
+          <Inspiration items={items} onTry={(ids) => openBuilder(ids)}>
+            <Moodboard
+              inspirations={inspirations}
+              error={inspirationsError}
+              onAdd={addPhoto}
+              onOpen={setInspirationId}
+            />
+          </Inspiration>
           <Diary items={items} onEditDay={(day) => setLogging({ key: `daylog-${Date.now()}`, day })} />
 
           <section className="section" aria-labelledby="collection-title">
@@ -231,7 +285,20 @@ function HomeScreen({ user }) {
         looks={looksError ? [] : looks}
         open={Boolean(builder)}
         initialIds={builder?.ids}
+        reference={builder?.reference?.photo}
+        onSaveReference={(ids) => saveReference(builder.reference.id, ids)}
         onClose={() => setBuilder(null)}
+        onToast={showToast}
+      />
+      <InspirationSheet
+        key={openInspiration?.id ?? 'inspiration-closed'}
+        uid={uid}
+        inspiration={openInspiration}
+        items={items}
+        looks={looksError ? [] : looks}
+        onClose={() => setInspirationId(null)}
+        onMatch={matchInspiration}
+        onDelete={removeInspiration}
         onToast={showToast}
       />
       <DayLogSheet

@@ -15,6 +15,7 @@ import { AlertIcon, PlusIcon } from './Icons.jsx'
 import ItemGrid, { GridSkeleton } from './ItemGrid.jsx'
 import ItemSheet from './ItemSheet.jsx'
 import Lookbook from './Lookbook.jsx'
+import OutfitBuilder from './OutfitBuilder.jsx'
 import SwatchBook from './SwatchBook.jsx'
 import Toast from './Toast.jsx'
 import TopBar from './TopBar.jsx'
@@ -34,6 +35,7 @@ function HomeScreen({ user }) {
   const [adding, setAdding] = useState(false) // đang mở khung "Thêm món đồ"
   const [openId, setOpenId] = useState(null) // món đang xem chi tiết
   const [toDelete, setToDelete] = useState(null) // món đang hỏi xóa
+  const [builder, setBuilder] = useState(null) // khung "Tự phối đồ": null = đóng, { key, ids } = đang mở
   const [toast, showToast] = useToast()
 
   const summary = useMemo(() => (items ? summarize(items) : null), [items])
@@ -79,6 +81,17 @@ function HomeScreen({ user }) {
   function askDelete(item) {
     setOpenId(null)
     setToDelete(item)
+  }
+
+  // Mở khung "Tự phối đồ" (mỗi lần mở là một bộ mới, có thể chọn sẵn vài món)
+  function openBuilder(ids = []) {
+    setBuilder({ key: Date.now(), ids })
+  }
+
+  // Từ khung chi tiết bấm "Phối đồ với món này"
+  function styleWith(item) {
+    setOpenId(null)
+    openBuilder([item.id])
   }
 
   function resetFilters() {
@@ -154,7 +167,14 @@ function HomeScreen({ user }) {
 
         <div className="page">
           <SwatchBook summary={summary} />
-          <Lookbook uid={uid} items={items} looks={looks} error={looksError} onToast={showToast} />
+          <Lookbook
+            uid={uid}
+            items={items}
+            looks={looks}
+            error={looksError}
+            onBuild={() => openBuilder()}
+            onToast={showToast}
+          />
 
           <section className="section" aria-labelledby="collection-title">
             <SectionHead
@@ -193,6 +213,17 @@ function HomeScreen({ user }) {
         number={openItem && numbers.get(openItem.id)}
         onClose={() => setOpenId(null)}
         onDelete={askDelete}
+        onStyle={styleWith}
+        onToast={showToast}
+      />
+      <OutfitBuilder
+        key={builder?.key ?? 'closed'}
+        uid={uid}
+        items={items}
+        looks={looksError ? [] : looks}
+        open={Boolean(builder)}
+        initialIds={builder?.ids}
+        onClose={() => setBuilder(null)}
         onToast={showToast}
       />
       <ConfirmDialog item={toDelete} onCancel={() => setToDelete(null)} onConfirm={confirmDelete} />

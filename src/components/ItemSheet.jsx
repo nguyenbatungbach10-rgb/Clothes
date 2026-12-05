@@ -3,7 +3,7 @@ import { parseColor, swatchBackground } from '../colors.js'
 import { dbErrorMessage, getCategory, setWorn, updateItem } from '../items.js'
 import { dayKey, wearSummary, wornOn } from '../wear.js'
 import { Garment } from './Garment.jsx'
-import { CheckIcon, CloseIcon, EditIcon, HangerIcon, TrashIcon } from './Icons.jsx'
+import { CheckIcon, CloseIcon, EditIcon, HangerIcon, SparkIcon, TrashIcon } from './Icons.jsx'
 import ItemFields from './ItemFields.jsx'
 import Sheet from './Sheet.jsx'
 
@@ -14,7 +14,7 @@ function formatDate(date) {
 
 // Khung chi tiết một món đồ: xem thông tin, bấm "Sửa" để đổi tên, loại, màu, hoặc xóa.
 // item = null thì khung đóng.
-function ItemSheet({ uid, item, number, onClose, onDelete, onToast }) {
+function ItemSheet({ uid, item, number, onClose, onDelete, onStyle, onToast }) {
   const [draft, setDraft] = useState(null) // null = đang xem; có giá trị = đang sửa
   const nameRef = useRef(null)
   const editing = draft !== null
@@ -74,6 +74,7 @@ function ItemSheet({ uid, item, number, onClose, onDelete, onToast }) {
           onClose={onClose}
           onEdit={startEdit}
           onDelete={onDelete}
+          onStyle={onStyle}
           onToggleWorn={toggleWorn}
         />
       )}
@@ -108,7 +109,7 @@ function ItemSheet({ uid, item, number, onClose, onDelete, onToast }) {
 }
 
 // Phần xem: ảnh lớn trên nền họa tiết vải, tên, màu, loại, ngày thêm vào tủ
-function ItemDetail({ item, number, onClose, onEdit, onDelete, onToggleWorn }) {
+function ItemDetail({ item, number, onClose, onEdit, onDelete, onStyle, onToggleWorn }) {
   const category = getCategory(item.category)
   const color = parseColor(item.color)
   const today = dayKey()
@@ -173,6 +174,10 @@ function ItemDetail({ item, number, onClose, onEdit, onDelete, onToggleWorn }) {
         <button type="button" className="wear-toggle" aria-pressed={wornToday} onClick={onToggleWorn}>
           {wornToday ? <CheckIcon size={18} /> : <HangerIcon size={18} />}
           {wornToday ? 'Đã mặc hôm nay' : 'Hôm nay mặc món này'}
+        </button>
+        <button type="button" className="style-with" onClick={() => onStyle(item)}>
+          <SparkIcon size={18} />
+          Phối đồ với món này
         </button>
       </div>
 

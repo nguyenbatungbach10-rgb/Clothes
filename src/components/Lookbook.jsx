@@ -3,10 +3,10 @@ import { deleteLook, piecesOf } from '../looks.js'
 import { dayKey, formatDayKey, wornOn } from '../wear.js'
 import { SectionHead } from './Decor.jsx'
 import FlatLay from './FlatLay.jsx'
-import { CheckIcon, HangerIcon, HeartIcon, TrashIcon } from './Icons.jsx'
+import { CheckIcon, HangerIcon, HeartIcon, SparkIcon, TrashIcon } from './Icons.jsx'
 
-// Lookbook: các bộ phối bạn đã lưu từ thẻ "Gợi ý hôm nay", để mặc lại sau
-function Lookbook({ uid, items, looks, error, onToast }) {
+// Lookbook: các bộ phối bạn đã lưu (từ thẻ "Gợi ý hôm nay" hoặc tự phối), để mặc lại sau
+function Lookbook({ uid, items, looks, error, onBuild, onToast }) {
   if (!items || items.length === 0) return null
 
   let content
@@ -24,7 +24,8 @@ function Lookbook({ uid, items, looks, error, onToast }) {
       shown.length === 0 ? (
         <p className="lookbook-empty">
           <HeartIcon size={18} />
-          Thấy bộ gợi ý nào ưng ý, bấm nút trái tim ở thẻ “Gợi ý hôm nay” để lưu vào đây và mặc lại sau.
+          Thấy bộ gợi ý nào ưng ý, bấm nút trái tim ở thẻ “Gợi ý hôm nay” để lưu vào đây. Hoặc bấm “Tự phối” để
+          tự chọn từng món.
         </p>
       ) : (
         <ul className="lookbook">
@@ -38,7 +39,12 @@ function Lookbook({ uid, items, looks, error, onToast }) {
   const count = looks?.length ? `${looks.length} bộ đã lưu` : null
   return (
     <section className="section" aria-labelledby="lookbook-title">
-      <SectionHead title={<span id="lookbook-title">Lookbook</span>} aside={count} />
+      <SectionHead title={<span id="lookbook-title">Lookbook</span>} aside={count}>
+        <button type="button" className="btn btn-secondary btn-sm lookbook-build" onClick={onBuild}>
+          <SparkIcon size={18} />
+          Tự phối
+        </button>
+      </SectionHead>
       {content}
     </section>
   )

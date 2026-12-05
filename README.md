@@ -101,6 +101,8 @@ Nếu đăng nhập trong app vừa cài bị lỗi, cứ dùng web ngay trong S
   chưa mặc trong 30 ngày qua.
 - **Lookbook**: bấm nút trái tim ở góc ảnh "Gợi ý hôm nay" để lưu bộ đang xem. Các bộ đã lưu nằm trong
   mục Lookbook, mặc lại chỉ với một lần bấm.
+- **Tự phối đồ**: bấm "Tự phối" ở mục Lookbook (hoặc "Phối đồ với món này" trong khung chi tiết một món),
+  chọn mỗi loại một món, xem cả bộ bày ra rồi lưu vào lookbook hoặc ghi là mặc hôm nay.
 
 ## Các lệnh
 
@@ -162,10 +164,11 @@ src/components/
   PlaceSheet       khung chọn nơi xem thời tiết
   FlatLay          bày một bộ đồ trên mặt phẳng (dùng cho gợi ý và lookbook)
   Lookbook         mục các bộ phối đã lưu
+  OutfitBuilder    khung "Tự phối đồ": chọn từng món, lưu vào lookbook hoặc mặc hôm nay
   SwatchBook       bảng màu kiểu cuốn mẫu vải
   FilterBar        bộ sưu tập theo loại (nút lọc), ô tìm kiếm
   ItemGrid         lưới thẻ món đồ (bấm vào thẻ để xem chi tiết)
-  ItemSheet        khung chi tiết một món: xem, sửa, xóa
+  ItemSheet        khung chi tiết một món: xem, sửa, xóa, phối đồ với món này
   AddItemSheet     khung "Thêm món đồ"
   ItemFields       các ô ảnh, tên, loại, màu và hình xem trước (dùng chung khi thêm và sửa)
   ConfirmDialog    hỏi lại trước khi xóa

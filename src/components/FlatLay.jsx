@@ -15,6 +15,8 @@ function placement(role, roles) {
       return hasOuter ? { x: 196, y: 36, s: 2.6, r: 3 } : { x: 118, y: 26, s: 2.75, r: -2 }
     case 'shoes':
       return { x: 34, y: 256, s: 1.35, r: -6 }
+    case 'other':
+      return { x: 196, y: 262, s: 1.1, r: 6 } // khăn, mũ… (chỉ có khi tự phối)
     default:
       return { x: 356, y: 20, s: 1.05, r: 8 } // phụ kiện
   }
@@ -32,7 +34,7 @@ function PhotoPrint({ photo }) {
 }
 
 // Bày một bộ đồ trên mặt phẳng. pieces: [{ role, item, color }]
-// Dùng cho thẻ "Gợi ý hôm nay" và các bộ trong lookbook.
+// Dùng cho thẻ "Gợi ý hôm nay", các bộ trong lookbook và khung "Tự phối đồ".
 function FlatLay({ pieces, className }) {
   const prefix = 'lay' + useId().replace(/[^a-zA-Z0-9]/g, '')
   const roles = pieces.map((p) => p.role)

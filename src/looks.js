@@ -7,6 +7,20 @@ import { parseColor } from './colors.js'
 //   itemIds:   mã các món trong bộ (1 đến 6 món)
 //   createdAt: lúc lưu (giờ máy chủ)
 
+// Mỗi bộ tối đa 6 món (phải khớp với firestore.rules)
+export const MAX_LOOK_ITEMS = 6
+
+// Thứ tự bày đồ: áo khoác nằm dưới cùng, rồi áo/váy, quần, giày, phụ kiện
+const LAYER_ORDER = ['outer', 'top', 'dress', 'bottom', 'shoes', 'accessory', 'other']
+
+export function sortForLook(items) {
+  const rank = (item) => {
+    const i = LAYER_ORDER.indexOf(item.category)
+    return i === -1 ? LAYER_ORDER.length : i
+  }
+  return [...items].sort((a, b) => rank(a) - rank(b))
+}
+
 function looksOf(uid) {
   return collection(db, 'users', uid, 'looks')
 }

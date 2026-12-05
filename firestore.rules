@@ -63,5 +63,42 @@ service cloud.firestore {
         && request.resource.data.itemIds.size() <= 6
         && request.resource.data.createdAt == request.time;
     }
+
+    // Ảnh mẫu trong bảng cảm hứng: ảnh, ghi chú (có hoặc không), các món phối theo ảnh (có hoặc không)
+    function isValidInspiration(data) {
+      return data.keys().hasOnly(['photo', 'note', 'itemIds', 'createdAt'])
+        && isValidPhoto(data.photo)
+        && (!('note' in data) || (data.note is string && data.note.size() <= 200))
+        && (!('itemIds' in data) || (data.itemIds is list && data.itemIds.size() <= 6));
+    }
+
+    // Bảng cảm hứng: users/{mã người dùng}/inspirations/{mã ảnh}
+    // Lưu rồi thì chỉ sửa được ghi chú và các món phối theo ảnh; ảnh và lúc lưu giữ nguyên.
+    match /users/{userId}/inspirations/{inspirationId} {
+      allow read, delete: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasAll(['photo', 'createdAt'])
+        && isValidInspiration(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if isOwner(userId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['note', 'itemIds'])
+        && isValidInspiration(request.resource.data);
+    }
+
+    // Danh sách cần mua: users/{mã người dùng}/wishlist/{mã}
+    // Mỗi món giống một món đồ (tên, loại, màu) kèm lý do (có hoặc không). Chỉ thêm hoặc xóa, không sửa.
+    match /users/{userId}/wishlist/{wishId} {
+      allow read, delete: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasAll(['name', 'category', 'color', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['name', 'category', 'color', 'reason', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 80
+        && request.resource.data.category in ['top', 'bottom', 'dress', 'outer', 'shoes', 'accessory', 'other']
+        && request.resource.data.color is string && request.resource.data.color.size() <= 30
+        && (!('reason' in request.resource.data)
+          || (request.resource.data.reason is string && request.resource.data.reason.size() <= 80))
+        && request.resource.data.createdAt == request.time;
+    }
   }
 }

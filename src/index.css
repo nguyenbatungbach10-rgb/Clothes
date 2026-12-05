@@ -176,6 +176,11 @@ code {
     transform 0.1s;
 }
 
+/* Biểu tượng trong nút không bị bóp nhỏ khi nút hẹp */
+.btn svg {
+  flex-shrink: 0;
+}
+
 .btn:active:not(:disabled) {
   transform: scale(0.98);
 }

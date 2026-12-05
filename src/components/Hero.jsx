@@ -3,7 +3,7 @@ import OutfitCard from './OutfitCard.jsx'
 
 // Phần đầu màn hình chính, như trang bìa tạp chí: tiêu đề lớn, số liệu,
 // ghi chú phối đồ, và bên cạnh là bộ đồ gợi ý hôm nay
-function Hero({ uid, items, summary, insight, failed, onToast }) {
+function Hero({ uid, items, looks, summary, insight, failed, onToast }) {
   const season = seasonOf()
   const loading = summary === null
   const kinds = summary ? Object.keys(summary.byCategory).length : null
@@ -43,7 +43,7 @@ function Hero({ uid, items, summary, insight, failed, onToast }) {
           )}
         </div>
 
-        <OutfitCard uid={uid} items={items} onToast={onToast} />
+        <OutfitCard uid={uid} items={items} looks={looks} onToast={onToast} />
       </div>
     </section>
   )

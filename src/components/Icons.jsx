@@ -72,6 +72,14 @@ export function CameraIcon(props) {
   )
 }
 
+export function HeartIcon(props) {
+  return (
+    <Icon {...props}>
+      <path d="M12 19.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 6.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" />
+    </Icon>
+  )
+}
+
 export function LogOutIcon(props) {
   return (
     <Icon {...props}>

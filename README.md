@@ -46,6 +46,9 @@ Dữ liệu được lưu ở `users/{mã người dùng}/items/{mã món đồ}
 và các mục không bắt buộc: `photo` (ảnh), `wornCount` (số lần đã mặc),
 `wornDays` (tối đa 30 ngày mặc gần nhất, dạng `"2026-12-05"`).
 
+Các bộ phối đã lưu (lookbook) nằm ở `users/{mã người dùng}/looks/{mã bộ}`, mỗi bộ gồm
+`itemIds` (mã 1 đến 6 món) và `createdAt` (lúc lưu).
+
 Ảnh không dùng Firebase Storage (cần gắn thẻ). Web tự thu nhỏ ảnh ngay trên điện thoại
 (cạnh dài tối đa 560 px, khoảng 20–130 KB) rồi lưu thẳng vào món đồ trong Firestore, nên vẫn miễn phí.
 Gói miễn phí của Firestore có 1 GB, đủ cho hàng nghìn ảnh.
@@ -92,6 +95,8 @@ Nếu đăng nhập trong app vừa cài bị lỗi, cứ dùng web ngay trong S
 - **Mặc hôm nay**: bấm "Mặc bộ này hôm nay" ở thẻ gợi ý, hoặc "Hôm nay mặc món này" trong khung chi tiết.
   Web nhớ số lần mặc và ngày mặc gần nhất. Sau khoảng 2 tuần ghi lại, phần ghi chú sẽ nhắc những món
   chưa mặc trong 30 ngày qua.
+- **Lookbook**: bấm nút trái tim ở góc ảnh "Gợi ý hôm nay" để lưu bộ đang xem. Các bộ đã lưu nằm trong
+  mục Lookbook, mặc lại chỉ với một lần bấm.
 
 ## Các lệnh
 
@@ -140,6 +145,7 @@ src/insights.js  đếm theo loại, gom theo màu, câu nhận xét tủ đồ
 src/outfit.js    gợi ý bộ phối đồ mỗi ngày, mùa và ngày tháng tiếng Việt
 src/photo.js     thu nhỏ ảnh chụp trước khi lưu
 src/wear.js      ghi lại ngày mặc từng món (Mặc hôm nay)
+src/looks.js     lưu, xóa, lấy danh sách bộ phối trong lookbook
 src/useToast.js  thông báo ngắn ở cuối màn hình
 src/App.jsx      chọn màn hình: cảnh báo cấu hình / đăng nhập / màn hình chính
 src/components/
@@ -147,7 +153,9 @@ src/components/
   HomeScreen       màn hình chính, ghép các phần bên dưới
   TopBar           thanh trên cùng, menu tài khoản
   Hero             phần đầu trang: tiêu đề, số liệu, ghi chú phối đồ
-  OutfitCard       thẻ "Gợi ý hôm nay" (bộ phối đồ vẽ kiểu flat-lay)
+  OutfitCard       thẻ "Gợi ý hôm nay": đổi bộ, lưu vào lookbook, mặc bộ này
+  FlatLay          bày một bộ đồ trên mặt phẳng (dùng cho gợi ý và lookbook)
+  Lookbook         mục các bộ phối đã lưu
   SwatchBook       bảng màu kiểu cuốn mẫu vải
   FilterBar        bộ sưu tập theo loại (nút lọc), ô tìm kiếm
   ItemGrid         lưới thẻ món đồ (bấm vào thẻ để xem chi tiết)

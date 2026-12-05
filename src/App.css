@@ -655,8 +655,51 @@
   transition: background-color 0.15s;
 }
 
-.look-shuffle:active {
+.look-shuffle:active,
+.look-save:active {
   transform: scale(0.97);
+}
+
+/* Nút trái tim ở góc dưới ảnh (chỗ trống, không che món nào): lưu bộ vào lookbook */
+.look-save {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 4px 12px rgb(43 34 28 / 0.12);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.look-save:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.look-save[aria-pressed='true'] {
+  color: var(--accent);
+}
+
+.look-save[aria-pressed='true'] svg {
+  fill: currentColor;
+  animation: heart-pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1.4);
+}
+
+@keyframes heart-pop {
+  from {
+    transform: scale(0.6);
+  }
 }
 
 .look-stage {
@@ -866,6 +909,103 @@
   margin-top: 8px;
   font-size: 13px;
   color: var(--ink-2);
+}
+
+/* Lookbook: các bộ phối đã lưu, cuộn ngang trên điện thoại */
+.lookbook {
+  display: flex;
+  gap: 14px;
+  margin: 0 -16px;
+  padding: 4px 16px 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.lookbook::-webkit-scrollbar {
+  display: none;
+}
+
+.lookbook-card {
+  display: flex;
+  flex: 0 0 min(78vw, 300px);
+  flex-direction: column;
+  padding: 10px 10px 12px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 10px 24px rgb(43 34 28 / 0.07);
+  scroll-snap-align: start;
+}
+
+.lookbook-stage {
+  position: relative;
+  aspect-ratio: 480 / 380;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.lookbook-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Hàng nút dưới đáy thẻ, luôn nằm dưới cùng dù tên các món dài ngắn khác nhau */
+.lookbook-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.lookbook-actions .wear-toggle {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.lookbook-remove {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.lookbook-names {
+  margin-top: 12px;
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.lookbook-meta {
+  margin: 4px 0 12px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+
+.lookbook-empty {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px 18px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.lookbook-empty svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--accent);
 }
 
 /* Cuốn mẫu vải (bảng màu) */
@@ -1217,6 +1357,10 @@
 
   .menu-item:hover,
   .look-shuffle:hover,
+  .look-save:hover:not(:disabled) {
+    color: var(--accent);
+  }
+
   .wear-toggle[aria-pressed='false']:hover {
     background: var(--studio);
   }
@@ -1973,6 +2117,14 @@ dialog.sheet[open]::backdrop {
 
   .collection {
     min-width: 140px;
+  }
+
+  .lookbook {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    margin: 0;
+    padding: 4px 0 10px;
+    overflow: visible;
   }
 
   .footer-inner {

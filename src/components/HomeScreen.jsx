@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { plain } from '../colors.js'
 import { insightOf, summarize } from '../insights.js'
 import { dbErrorMessage, deleteItem, getCategory, useItems } from '../items.js'
+import { useLooks } from '../looks.js'
 import { seasonOf } from '../outfit.js'
 import { useToast } from '../useToast.js'
 import AddItemSheet from './AddItemSheet.jsx'
@@ -13,6 +14,7 @@ import Hero from './Hero.jsx'
 import { AlertIcon, PlusIcon } from './Icons.jsx'
 import ItemGrid, { GridSkeleton } from './ItemGrid.jsx'
 import ItemSheet from './ItemSheet.jsx'
+import Lookbook from './Lookbook.jsx'
 import SwatchBook from './SwatchBook.jsx'
 import Toast from './Toast.jsx'
 import TopBar from './TopBar.jsx'
@@ -26,6 +28,7 @@ function words(text) {
 function HomeScreen({ user }) {
   const uid = user.uid
   const { items, error } = useItems(uid)
+  const { looks, error: looksError } = useLooks(uid)
   const [filter, setFilter] = useState('all') // loại đang lọc
   const [search, setSearch] = useState('')
   const [adding, setAdding] = useState(false) // đang mở khung "Thêm món đồ"
@@ -141,6 +144,7 @@ function HomeScreen({ user }) {
         <Hero
           uid={uid}
           items={items}
+          looks={looksError ? [] : looks}
           summary={summary}
           insight={insight}
           failed={Boolean(error)}
@@ -150,6 +154,7 @@ function HomeScreen({ user }) {
 
         <div className="page">
           <SwatchBook summary={summary} />
+          <Lookbook uid={uid} items={items} looks={looks} error={looksError} onToast={showToast} />
 
           <section className="section" aria-labelledby="collection-title">
             <SectionHead

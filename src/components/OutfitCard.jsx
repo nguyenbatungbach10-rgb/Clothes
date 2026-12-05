@@ -1,44 +1,15 @@
 import { useMemo, useState } from 'react'
 import { swatchBackground } from '../colors.js'
 import { dbErrorMessage, getCategory, setWorn } from '../items.js'
+import { deleteLook, lookKey, saveLook } from '../looks.js'
 import { formatDay, suggestOutfit } from '../outfit.js'
 import { dayKey, wornOn } from '../wear.js'
 import ClosetArt from './ClosetArt.jsx'
-import { GarmentShape } from './Garment.jsx'
-import { CheckIcon, HangerIcon, ShuffleIcon } from './Icons.jsx'
-
-// Vị trí từng món khi bày trên mặt phẳng (khung 480 × 380), hơi nghiêng như ảnh flat-lay
-function placement(role, roles) {
-  const hasOuter = roles.includes('outer')
-  switch (role) {
-    case 'outer':
-      return { x: 28, y: 50, s: 1.75, r: -7 }
-    case 'top':
-      return hasOuter ? { x: 128, y: 28, s: 1.55, r: 5 } : { x: 60, y: 34, s: 1.75, r: -4 }
-    case 'bottom':
-      return { x: 238, y: 100, s: 2.2, r: -3 }
-    case 'dress':
-      return hasOuter ? { x: 196, y: 36, s: 2.6, r: 3 } : { x: 118, y: 26, s: 2.75, r: -2 }
-    case 'shoes':
-      return { x: 34, y: 256, s: 1.35, r: -6 }
-    default:
-      return { x: 356, y: 20, s: 1.05, r: 8 } // phụ kiện
-  }
-}
-
-// Món có ảnh chụp: bày như một tấm ảnh in viền trắng (khung 100 × 100, nhỏ hơn hình vẽ một chút)
-function PhotoPrint({ photo }) {
-  return (
-    <g transform="translate(10 10) scale(0.8)">
-      <rect x="5" y="7" width="96" height="96" fill="#000" opacity="0.14" />
-      <rect x="2" y="2" width="96" height="96" fill="#fffdf9" />
-      <image href={photo} x="7" y="7" width="86" height="86" preserveAspectRatio="xMidYMid slice" />
-    </g>
-  )
-}
+import FlatLay from './FlatLay.jsx'
+import { CheckIcon, HangerIcon, HeartIcon, ShuffleIcon } from './Icons.jsx'
 
 // Khung "Gợi ý hôm nay": một bộ đồ phối từ chính tủ của bạn, bấm để đổi bộ khác
-function OutfitCard({ uid, items, onToast }) {
+function OutfitCard({ uid, items, looks, onToast }) {
   const [today] = useState(() => new Date())
   const [attempt, setAttempt] = useState(0)
   const outfit = useMemo(
@@ -57,7 +28,21 @@ function OutfitCard({ uid, items, onToast }) {
     setAttempt(next)
   }
 
-  const roles = outfit?.pieces.map((p) => p.role) ?? []
+  // Bộ đang xem đã có trong lookbook chưa
+  const ids = outfit?.pieces.map((p) => p.item.id) ?? []
+  const savedLook = outfit
+    ? looks?.find((look) => Array.isArray(look.itemIds) && lookKey(look.itemIds) === lookKey(ids))
+    : null
+
+  // Bấm ♡: lưu bộ này vào lookbook; bấm lần nữa thì bỏ ra
+  function toggleSave() {
+    const action = savedLook ? deleteLook(uid, savedLook.id) : saveLook(uid, ids)
+    onToast(savedLook ? 'Đã bỏ bộ này khỏi lookbook' : 'Đã lưu bộ này vào lookbook')
+    action.catch((err) => {
+      console.error(err)
+      onToast(dbErrorMessage(err), 'error')
+    })
+  }
 
   // Đã bấm "Mặc bộ này" hôm nay chưa (tất cả các món trong bộ đều đã ghi là mặc hôm nay)
   const todayKey = dayKey(today)
@@ -101,31 +86,19 @@ function OutfitCard({ uid, items, onToast }) {
         ) : outfit ? (
           <>
             <span className="look-no">Look {String(attempt + 1).padStart(2, '0')}</span>
-            <svg
-              key={outfit.key}
-              className="look-svg"
-              viewBox="0 0 480 380"
-              role="img"
-              aria-label={`Bộ đồ gợi ý: ${outfit.pieces.map((p) => p.item.name).join(', ')}`}
+            <FlatLay key={outfit.key} className="look-svg" pieces={outfit.pieces} />
+            {/* Nút trái tim ở góc ảnh, như nút "yêu thích" trên các trang thời trang */}
+            <button
+              type="button"
+              className="look-save"
+              aria-pressed={Boolean(savedLook)}
+              aria-label="Lưu vào lookbook"
+              title={savedLook ? 'Đã lưu vào lookbook (bấm để bỏ)' : 'Lưu vào lookbook'}
+              onClick={toggleSave}
+              disabled={looks === null}
             >
-              {outfit.pieces.map((p, i) => {
-                const { x, y, s, r } = placement(p.role, roles)
-                return (
-                  <g key={p.item.id} transform={`translate(${x} ${y}) rotate(${r} ${50 * s} ${50 * s}) scale(${s})`}>
-                    {p.item.photo ? (
-                      <PhotoPrint photo={p.item.photo} />
-                    ) : (
-                      <GarmentShape
-                        category={p.item.category}
-                        color={p.color}
-                        patternId={`look-stripes-${i}`}
-                        shadow
-                      />
-                    )}
-                  </g>
-                )
-              })}
-            </svg>
+              <HeartIcon size={20} />
+            </button>
           </>
         ) : (
           <div className="look-empty">

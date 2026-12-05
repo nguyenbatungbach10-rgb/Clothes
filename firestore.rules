@@ -36,7 +36,7 @@ service cloud.firestore {
     }
 
     // Quần áo của mỗi người: users/{mã người dùng}/items/{mã món đồ}
-    // Chỉ chủ tủ đồ mới xem, thêm, sửa, xóa được.
+    // Chỉ chủ tủ đồ mới xem, thêm, sửa, xóa được (tương tự với lookbook bên dưới).
     match /users/{userId}/items/{itemId} {
       allow read, delete: if isOwner(userId);
 
@@ -49,6 +49,19 @@ service cloud.firestore {
       allow update: if isOwner(userId)
         && isValidItem(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt;
+    }
+
+    // Lookbook (các bộ phối đã lưu): users/{mã người dùng}/looks/{mã bộ}
+    // Mỗi bộ gồm mã của 1 đến 6 món và lúc lưu. Lưu rồi thì chỉ xem hoặc xóa, không sửa.
+    match /users/{userId}/looks/{lookId} {
+      allow read, delete: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasAll(['itemIds', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['itemIds', 'createdAt'])
+        && request.resource.data.itemIds is list
+        && request.resource.data.itemIds.size() >= 1
+        && request.resource.data.itemIds.size() <= 6
+        && request.resource.data.createdAt == request.time;
     }
   }
 }
